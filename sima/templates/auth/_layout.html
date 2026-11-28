@@ -30,7 +30,7 @@
  {# Sisi kanan: logo, kartu formulir, dan identitas instansi. #}
  <main class="digit-wadah">
  <a href="{{ url_for('main.landing') }}" class="digit-merek">
- <img src="{{ logo_url() }}" alt="Logo instansi">
+ <img src="{{ url_for('static', filename='svg/logo-sima.svg') }}" alt="Logo SIMA">
  <span>{{ pengaturan('nama_aplikasi') }}</span>
  </a>
 

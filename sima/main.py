@@ -657,8 +657,17 @@ def notifikasi_baca():
 # ---- Petunjuk penggunaan ----
 @bp.route("/petunjuk.pdf")
 def petunjuk_pdf():
+    """Petunjuk lengkap bergambar (dibuat dengan alat/buat_petunjuk.py).
+    ?unduh=1 untuk mengunduh; tanpa itu dibuka di browser."""
+    import os
+    from flask import current_app
+    unduh = request.args.get("unduh") == "1"
+    berkas = os.path.join(current_app.static_folder, "petunjuk", "Petunjuk_Penggunaan_SIMA.pdf")
+    if os.path.isfile(berkas):
+        return send_file(berkas, mimetype="application/pdf", as_attachment=unduh,
+                         download_name="Petunjuk_Penggunaan_SIMA.pdf", max_age=3600)
     buf = _buat_pdf_petunjuk()
-    return send_file(buf, mimetype="application/pdf", as_attachment=True,
+    return send_file(buf, mimetype="application/pdf", as_attachment=unduh,
                      download_name="Petunjuk_Penggunaan_SIMA.pdf")
 
 
