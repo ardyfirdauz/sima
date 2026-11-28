@@ -17,13 +17,13 @@
   --kd-bahaya: #c62828;
   --kd-mono: ui-monospace, "Cascadia Mono", "JetBrains Mono", Consolas, monospace;
   --kd-ease: cubic-bezier(.22, 1, .36, 1);
-  max-width: 1440px;
+  --kd-kode-biru: #1d4ed8;
   padding-bottom: 32px;
   color: var(--kd-teks-2);
   font-size: 14px;
   line-height: 20px;
 }
-html[data-tema="gelap"] .kd { --kd-bahaya: #f07c7c; }
+html[data-tema="gelap"] .kd { --kd-bahaya: #f07c7c; --kd-kode-biru: #7fb0ff; }
 
 .kd-angka { font-variant-numeric: tabular-nums; }
 .kd-sertif .kd-angka, .kd-input--jp { font-family: var(--kd-mono); font-size: 12px; }
@@ -225,11 +225,10 @@ html[data-tema="gelap"] .kd-kartu { box-shadow: none; }
 /* ---------- Kode presensi: kartu yang bisa disobek ---------- */
 .kd-presensi { overflow: hidden; }
 .kd-presensi-isi { display: grid; justify-items: center; gap: 16px; padding: 24px 20px 20px; text-align: center; }
-.kd-kode { display: flex; justify-content: center; gap: 6px; width: 100%; }
+.kd-kode { display: flex; justify-content: center; gap: 0; width: 100%; color: var(--kd-kode-biru); }
 .kd-kode span {
-  display: grid; place-items: center; flex: 0 0 36px; width: 36px; height: 44px; border-radius: 6px;
-  background: var(--kd-naik); box-shadow: inset 0 -2px 0 var(--kd-garis-kuat), inset 0 0 0 1px var(--kd-garis);
-  font-family: var(--kd-mono); font-size: 20px; font-weight: 500; color: var(--kd-teks);
+  display: inline-block; padding: 0 3px;
+  font-family: var(--kd-mono); font-size: 30px; line-height: 40px; font-weight: 700; letter-spacing: .04em; color: inherit;
 }
 .kd-qr { display: block; padding: 12px; border: 1px solid var(--kd-garis); border-radius: 12px; background: #fff; transition: border-color .15s var(--kd-ease); }
 .kd-qr:hover { border-color: var(--kd-garis-kuat); }
@@ -285,8 +284,7 @@ html[data-tema="gelap"] .kd-kartu { box-shadow: none; }
   .kd-sobek::after { right: -25px; }
 }
 @media (max-width: 575.98px) {
-  .kd-kode { gap: 4px; }
-  .kd-kode span { flex-basis: 26px; width: 26px; height: 36px; font-size: 16px; }
+  .kd-kode span { padding: 0 2px; font-size: 24px; line-height: 32px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .kd * { transition: none !important; }
