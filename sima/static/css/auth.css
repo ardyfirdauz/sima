@@ -1,0 +1,180 @@
+/* ============================================================
+   auth.css — halaman masuk / daftar / aktivasi bergaya DIGIT:
+   logo di tengah atas, kartu putih sempit, kolom isian abu-abu,
+   ilustrasi besar di pojok kiri bawah. Dimuat paling akhir.
+   ============================================================ */
+html body.digit-auth {
+    background: var(--sb-bg) !important;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+}
+
+/* Dua sisi: kiri ilustrasi, kanan formulir */
+.digit-belah { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); min-height: 100vh; }
+
+.digit-sisi {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 3.5rem;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 15% 10%, color-mix(in srgb, var(--sb-primary) 14%, transparent) 0, transparent 45%),
+        linear-gradient(160deg, color-mix(in srgb, var(--sb-primary) 9%, var(--sb-surface)) 0%, color-mix(in srgb, var(--sb-primary) 4%, var(--sb-bg)) 100%);
+    border-right: 1px solid var(--sb-border);
+}
+/* Pola titik halus di latar sisi kiri */
+.digit-sisi::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-image: radial-gradient(color-mix(in srgb, var(--sb-primary) 18%, transparent) 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+    mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 55%);
+    pointer-events: none;
+}
+.digit-sisi-isi { position: relative; width: 100%; max-width: 560px; }
+.digit-sisi-label {
+    display: inline-block;
+    margin-bottom: .9rem;
+    padding: .25rem .7rem;
+    border-radius: 999px;
+    background: var(--sb-surface);
+    color: var(--sb-primary-text);
+    font-size: .75rem;
+    font-weight: 600;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, .06);
+}
+.digit-sisi h2 {
+    font-size: clamp(1.5rem, 2.3vw, 2.1rem);
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -.02em;
+    color: var(--sb-heading);
+    margin-bottom: .7rem;
+    max-width: 30ch;
+}
+.digit-sisi-teks { color: var(--sb-muted); font-size: .95rem; line-height: 1.6; max-width: 44ch; margin-bottom: 1.5rem; }
+.digit-sisi-gambar { display: block; width: 100%; max-height: 52vh; object-fit: contain; }
+
+.digit-wadah {
+    position: relative;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 2.5rem 1.5rem 2rem;
+}
+
+.digit-merek {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    margin-bottom: 1.75rem;
+    color: var(--sb-heading) !important;
+    text-decoration: none !important;
+}
+.digit-merek img { height: 52px; width: auto; }
+.digit-merek span { font-size: 1.9rem; font-weight: 700; letter-spacing: -.02em; line-height: 1; }
+
+html body .digit-kartu {
+    width: 100%;
+    max-width: 400px;
+    background: var(--sb-surface);
+    border-radius: 8px;
+    box-shadow: 0 2px 14px rgba(15, 23, 42, .07);
+    padding: 2rem 1.6rem 1.75rem;
+    font-size: .9rem;
+    color: var(--sb-text);
+}
+html body .digit-kartu.digit-kartu--lebar { max-width: 560px; }
+
+/* Judul kartu: kecil dan rata tengah seperti DIGIT */
+html body .digit-kartu h1 {
+    font-size: 1rem !important;
+    font-weight: 500 !important;
+    color: var(--sb-heading) !important;
+    margin-bottom: .35rem !important;
+}
+html body .digit-kartu h1 + p { color: var(--sb-muted) !important; font-size: .85rem; line-height: 1.5; }
+
+/* Kolom isian: latar abu-abu, tanpa garis tepi */
+html body .digit-kartu .form-control,
+html body .digit-kartu .form-control-user {
+    background: color-mix(in srgb, var(--sb-text) 9%, var(--sb-surface)) !important;
+    border: 1px solid transparent !important;
+    border-radius: 6px !important;
+    height: 46px;
+    padding: .5rem .9rem;
+    font-size: .875rem !important;
+    color: var(--sb-heading) !important;
+    box-shadow: none !important;
+}
+html body .digit-kartu .form-control::placeholder { color: var(--sb-muted); opacity: 1; }
+html body .digit-kartu .form-control:focus {
+    background: var(--sb-surface) !important;
+    border-color: var(--sb-primary) !important;
+    box-shadow: 0 0 0 3px var(--sb-ring) !important;
+}
+
+/* Tombol lihat sandi menyatu dengan kolom */
+html body .digit-kartu .input-group-user .form-control-user { border-radius: 6px 0 0 6px !important; }
+html body .digit-kartu .input-group-user .input-group-append .btn {
+    border-radius: 0 6px 6px 0 !important;
+    border: 0 !important;
+    background: color-mix(in srgb, var(--sb-text) 9%, var(--sb-surface)) !important;
+    color: var(--sb-muted) !important;
+    height: 46px;
+}
+
+/* Tombol utama: biru penuh, sudut kecil */
+html body .digit-kartu .btn-user {
+    border-radius: 6px !important;
+    height: 46px;
+    font-size: .875rem !important;
+    font-weight: 600;
+    padding: .5rem 1rem;
+}
+
+/* Tombol Google: tombol garis seperti "Login Kemenkeu ID" */
+html body .digit-kartu .btn-google-resmi {
+    border-radius: 6px !important;
+    border: 1px solid var(--sb-primary) !important;
+    background: var(--sb-surface) !important;
+    color: var(--sb-primary-text) !important;
+    font-weight: 600;
+    min-height: 46px;
+}
+html body .digit-kartu .btn-google-resmi:hover { background: var(--sb-tint) !important; }
+
+html body .digit-kartu .atau-pemisah { margin: 1.1rem 0; }
+html body .digit-kartu hr { border-color: var(--sb-border); margin: 1.4rem 0 1.1rem; }
+html body .digit-kartu a:not(.btn) { color: var(--sb-primary-text); }
+html body .digit-kartu .custom-control-label { line-height: 1.5rem; }
+
+.digit-kaki {
+    margin-top: 1.75rem;
+    text-align: center;
+    font-size: .78rem;
+    line-height: 1.6;
+    color: var(--sb-muted);
+}
+.digit-kaki b { color: var(--sb-heading); font-weight: 600; }
+
+/* Di layar sempit sisi kiri disembunyikan agar kartu tetap lega */
+@media (max-width: 991.98px) {
+    .digit-belah { grid-template-columns: 1fr; }
+    .digit-sisi { display: none; }
+}
+@media (max-width: 767.98px) {
+    .digit-wadah { padding-top: 4rem; justify-content: flex-start; }
+    .digit-merek span { font-size: 1.5rem; }
+    .digit-merek img { height: 42px; }
+    html body .digit-kartu { padding: 1.6rem 1.2rem; }
+}

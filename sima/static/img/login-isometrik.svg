@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 500" role="img" aria-label="Ilustrasi kalender agenda, ponsel presensi, dan sertifikat">
+  <defs>
+    <linearGradient id="lantai" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f3f7ff"/>
+      <stop offset="1" stop-color="#dfe8fd"/>
+    </linearGradient>
+    <linearGradient id="kepala" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#3b7bff"/>
+      <stop offset="1" stop-color="#1f5ae0"/>
+    </linearGradient>
+    <linearGradient id="emas" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd66b"/>
+      <stop offset="1" stop-color="#f0a92b"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Lingkaran latar -->
+  <circle cx="290" cy="270" r="215" fill="#e6eeff"/>
+  <circle cx="290" cy="270" r="160" fill="#dbe6ff" opacity=".6"/>
+
+  <!-- Lantai isometrik -->
+  <polygon points="80,352 280,467 280,489 80,374" fill="#b9cbf8"/>
+  <polygon points="280,467 480,352 480,374 280,489" fill="#97b1f2"/>
+  <polygon points="280,237 480,352 280,467 80,352" fill="url(#lantai)"/>
+  <polygon points="280,262 437,352 280,442 123,352" fill="none" stroke="#c9d8fb" stroke-width="2" stroke-dasharray="6 7"/>
+
+  <!-- Bayangan -->
+  <ellipse cx="222" cy="398" rx="95" ry="22" fill="#1f3f8f" opacity=".10"/>
+  <ellipse cx="384" cy="392" rx="62" ry="16" fill="#1f3f8f" opacity=".10"/>
+  <ellipse cx="236" cy="446" rx="34" ry="9" fill="#1f3f8f" opacity=".14"/>
+
+  <!-- KALENDER (menghadap kiri-depan) -->
+  <g transform="matrix(0.866 -0.5 0 1 303 277)">
+    <rect width="14" height="170" fill="#c3d2f7"/>
+  </g>
+  <polygon points="130,177 303,277 315,270 142,170" fill="#2a5fd6"/>
+  <g transform="matrix(0.866 0.5 0 1 130 177)">
+    <rect width="200" height="170" rx="6" fill="#ffffff"/>
+    <path d="M6 0h188a6 6 0 0 1 6 6v32H0V6a6 6 0 0 1 6-6z" fill="url(#kepala)"/>
+    <rect x="18" y="14" width="70" height="9" rx="4.5" fill="#ffffff" opacity=".9"/>
+    <rect x="150" y="14" width="32" height="9" rx="4.5" fill="#ffffff" opacity=".5"/>
+    <rect x="44" y="-10" width="8" height="20" rx="4" fill="#173b8f"/>
+    <rect x="148" y="-10" width="8" height="20" rx="4" fill="#173b8f"/>
+    <g fill="#e7eefe">
+      <rect x="18" y="54" width="28" height="22" rx="4"/><rect x="52" y="54" width="28" height="22" rx="4"/><rect x="86" y="54" width="28" height="22" rx="4"/><rect x="120" y="54" width="28" height="22" rx="4"/><rect x="154" y="54" width="28" height="22" rx="4"/>
+      <rect x="18" y="86" width="28" height="22" rx="4"/><rect x="52" y="86" width="28" height="22" rx="4"/><rect x="120" y="86" width="28" height="22" rx="4"/><rect x="154" y="86" width="28" height="22" rx="4"/>
+      <rect x="18" y="118" width="28" height="22" rx="4"/><rect x="52" y="118" width="28" height="22" rx="4"/><rect x="86" y="118" width="28" height="22" rx="4"/><rect x="120" y="118" width="28" height="22" rx="4"/>
+    </g>
+    <rect x="86" y="86" width="28" height="22" rx="4" fill="#2f6bf0"/>
+    <path d="M93 97l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="154" y="118" width="28" height="22" rx="4" fill="#ffd66b"/>
+    <rect x="18" y="150" width="90" height="7" rx="3.5" fill="#e7eefe"/>
+  </g>
+
+  <!-- SERTIFIKAT (menghadap kanan-depan) -->
+  <polygon points="320,320 441,250 435,246.5 314,316.5" fill="#e9c467"/>
+  <g transform="matrix(0.866 0.5 0 1 314 316.5)">
+    <rect width="7" height="100" fill="#e9c467"/>
+  </g>
+  <g transform="matrix(0.866 -0.5 0 1 320 320)">
+    <rect width="140" height="100" rx="4" fill="#fffdf5"/>
+    <rect x="6" y="6" width="128" height="88" rx="3" fill="none" stroke="url(#emas)" stroke-width="3"/>
+    <rect x="38" y="18" width="64" height="8" rx="4" fill="#2f6bf0"/>
+    <rect x="24" y="34" width="92" height="5" rx="2.5" fill="#c9d6f6"/>
+    <rect x="30" y="45" width="80" height="5" rx="2.5" fill="#c9d6f6"/>
+    <rect x="22" y="70" width="44" height="4" rx="2" fill="#c9d6f6"/>
+    <path d="M104 78l-6 16 7-4 4 7 3-17z" fill="#2f6bf0"/>
+    <path d="M114 78l6 16-7-4-4 7-3-17z" fill="#1f5ae0"/>
+    <circle cx="109" cy="72" r="12" fill="url(#emas)"/>
+    <circle cx="109" cy="72" r="7" fill="none" stroke="#fff" stroke-width="2"/>
+  </g>
+
+  <!-- PONSEL (di depan kalender) -->
+  <g transform="matrix(0.866 -0.5 0 1 261 305)">
+    <rect width="9" height="130" fill="#0f1c38"/>
+  </g>
+  <polygon points="200,270 261,305 269,300 208,265" fill="#2b3e66"/>
+  <g transform="matrix(0.866 0.5 0 1 200 270)">
+    <rect width="70" height="130" rx="9" fill="#1b2a4a"/>
+    <rect x="6" y="12" width="58" height="104" rx="4" fill="#ffffff"/>
+    <rect x="27" y="5" width="16" height="3" rx="1.5" fill="#3b4f78"/>
+    <circle cx="35" cy="48" r="15" fill="#22c55e"/>
+    <path d="M28 48l5 5 10-10" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="16" y="72" width="38" height="6" rx="3" fill="#1b2a4a"/>
+    <rect x="20" y="83" width="30" height="4" rx="2" fill="#c9d6f6"/>
+    <rect x="14" y="96" width="42" height="11" rx="5.5" fill="#2f6bf0"/>
+  </g>
+
+  <!-- Kartu mengambang: presensi -->
+  <g>
+    <rect x="372" y="128" width="132" height="48" rx="12" fill="#ffffff"/>
+    <rect x="372" y="128" width="132" height="48" rx="12" fill="none" stroke="#dbe6ff"/>
+    <circle cx="396" cy="152" r="12" fill="#dcfce7"/>
+    <path d="M390 152l4 4 8-8" fill="none" stroke="#16a34a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="416" y="142" width="68" height="7" rx="3.5" fill="#1b2a4a"/>
+    <rect x="416" y="156" width="46" height="6" rx="3" fill="#c9d6f6"/>
+    <path d="M400 176l8 10 4-10z" fill="#ffffff"/>
+  </g>
+
+  <!-- Kartu mengambang: jam -->
+  <g>
+    <circle cx="96" cy="196" r="30" fill="#ffffff"/>
+    <circle cx="96" cy="196" r="21" fill="none" stroke="#2f6bf0" stroke-width="4"/>
+    <path d="M96 184v13l8 6" fill="none" stroke="#1b2a4a" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Koin / titik hiasan -->
+  <g transform="translate(452 418)">
+    <ellipse cx="0" cy="8" rx="18" ry="8" fill="#e0a12a"/>
+    <ellipse cx="0" cy="0" rx="18" ry="8" fill="url(#emas)"/>
+  </g>
+  <path d="M168 96l4 10 10 4-10 4-4 10-4-10-10-4 10-4z" fill="#ffc83d"/>
+  <path d="M508 250l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#ffc83d"/>
+  <circle cx="60" cy="300" r="5" fill="#9fb8f6"/>
+  <circle cx="470" cy="96" r="6" fill="none" stroke="#9fb8f6" stroke-width="2.5"/>
+  <g fill="#b7c9f6">
+    <circle cx="300" cy="70" r="3"/><circle cx="314" cy="70" r="3"/><circle cx="328" cy="70" r="3"/>
+    <circle cx="300" cy="84" r="3"/><circle cx="314" cy="84" r="3"/><circle cx="328" cy="84" r="3"/>
+  </g>
+</svg>
