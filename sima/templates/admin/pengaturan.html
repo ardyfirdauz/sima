@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan{% endblock %}
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+ <div>
+ <h1 class="h3 mb-0 text-gray-800">Pengaturan</h1>
+ <div class="small text-gray-600">Identitas instansi dan penomoran naskah dinas.</div>
+ </div>
+ <span class="badge badge-success px-3 py-2 mt-2 mt-sm-0"><i class="fas fa-leaf mr-1"></i> Tata Naskah Dinas</span>
+</div>
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row">
+ <div class="col-lg-5">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Identitas Instansi</h6></div>
+ <div class="card-body">
+ <div class="form-group"><label>Nama instansi</label><input name="nama_instansi" class="form-control" value="{{ nilai.nama_instansi }}" required></div>
+ <div class="form-group"><label>Unit kerja / eselon I</label><input name="unit_kerja" class="form-control" value="{{ nilai.unit_kerja }}" placeholder="Sekretariat Jenderal"></div>
+ <div class="form-group"><label>Alamat (kop surat)</label><textarea name="alamat_instansi" rows="2" class="form-control">{{ nilai.alamat_instansi }}</textarea></div>
+ <div class="form-group mb-0"><label>Kota penerbitan</label><input name="kota" class="form-control" value="{{ nilai.kota }}" required></div>
+ </div>
+ </div>
+ <div class="card shadow-sm mb-4 border-left-success">
+ <div class="card-body small text-gray-700">
+ <b><i class="fas fa-info-circle text-success"></i> Dasar penomoran</b>
+ <p class="mb-2 mt-2">Sertifikat dan surat pengantar mengikuti <b>Tata Naskah Dinas Instansi Anda</b>. Struktur nomor:</p>
+ <div class="text-monospace bg-light border rounded p-2 mb-1">{J}.{N}/{JAB}/{UP}/{K}/{B}/{BL}/{Y}</div>
+ <div class="small text-muted mb-2">Contoh: <span class="text-monospace">SF.27/UMUM/DIK.1.1/B/11/2026</span></div>
+ <ul class="pl-3 mb-0">
+ <li><code>{J}</code> kode jenis naskah: <b>SF</b> Sertifikat, <b>SP</b> Surat Pengantar.</li>
+ <li><code>{N}</code> nomor urut, direset tiap tahun.</li>
+ <li><code>{JAB}</code> kode jabatan/unit kerja (mis. <b>UMUM</b>; bila a.n. pejabat: <b>UMUM-SEKRET</b>).</li>
+ <li><code>{UP}</code> kode unit pengolah (mis. <b>SEKRET</b>). <b>Kosongkan</b> bila penanda tangan pejabat administrator lingkup pusat (Pasal 47 ayat 3).</li>
+ <li><code>{K}</code> klasifikasi arsip, <code>{B}</code> klasifikasi keamanan & akses: B / T / R / SR.</li>
+ <li><code>{BL}</code> bulan angka (10), <code>{MM}</code> dua digit (01), <code>{M}</code> romawi, <code>{Y}</code> tahun.</li>
+ <li><code>{S}</code> urut peserta dalam kegiatan (khusus sertifikat).</li>
+ </ul>
+ <p class="mt-2 mb-0 text-warning"><i class="fas fa-exclamation-triangle"></i> Kode klasifikasi arsip bawaan <b>DIK.1.1</b> diambil dari contoh di Lampiran E; sesuaikan dengan Klasifikasi Arsip Instansi untuk diklat/sertifikat.</p>
+ </div>
+ </div>
+ </div>
+
+ <div class="col-lg-7">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-hashtag"></i> Penomoran Naskah Dinas</h6></div>
+ <div class="card-body">
+ <p class="small text-gray-700">Sesuaikan dengan kode jabatan, unit pengolah, dan klasifikasi arsip instansi. Formula bawaan sudah mengikuti contoh Tata Naskah Dinas.</p>
+
+ <h6 class="font-weight-bold text-gray-800 small mt-3">Kode unsur nomor</h6>
+ <div class="form-row">
+ <div class="form-group col-md-3"><label>Jenis sertifikat <code>{J}</code></label><input name="jenis_sertifikat" class="form-control text-monospace" value="{{ nilai.jenis_sertifikat }}" required maxlength="6"></div>
+ <div class="form-group col-md-3"><label>Jenis surat <code>{J}</code></label><input name="jenis_surat" class="form-control text-monospace" value="{{ nilai.jenis_surat }}" required maxlength="6"></div>
+ <div class="form-group col-md-3"><label>Jabatan <code>{JAB}</code></label><input name="kode_jabatan" class="form-control text-monospace" value="{{ nilai.kode_jabatan }}" required maxlength="30"></div>
+ <div class="form-group col-md-3"><label>Unit pengolah <code>{UP}</code></label><input name="kode_unit" class="form-control text-monospace" value="{{ nilai.kode_unit }}" maxlength="30" placeholder="(kosong: Pasal 47 ayat 3)"></div>
+ </div>
+ <div class="form-row">
+ <div class="form-group col-md-3"><label>Keamanan <code>{B}</code></label><select name="kode_keamanan" class="custom-select text-monospace">
+ {% for kode, label in [('B', 'B – Biasa'), ('T', 'T – Terbatas'), ('R', 'R – Rahasia'), ('SR', 'SR – Sangat Rahasia')] %}
+ <option value="{{ kode }}" {{ 'selected' if nilai.kode_keamanan == kode }}>{{ label }}</option>
+ {% endfor %}</select></div>
+ <div class="form-group col-md-4"><label>Klasifikasi sertifikat <code>{K}</code></label><input name="klasifikasi_sertifikat" class="form-control text-monospace" value="{{ nilai.klasifikasi_sertifikat }}" required maxlength="40"></div>
+ <div class="form-group col-md-5"><label>Klasifikasi surat <code>{K}</code></label><input name="klasifikasi_surat" class="form-control text-monospace" value="{{ nilai.klasifikasi_surat }}" required maxlength="40"></div>
+ </div>
+
+ <hr>
+ <h6 class="font-weight-bold text-gray-800 small ">Formula</h6>
+ <div class="form-row">
+ <div class="form-group col-md-12"><label>Formula nomor sertifikat</label><input name="format_nomor" class="form-control text-monospace" value="{{ nilai.format_nomor }}" required></div>
+ </div>
+ <div class="small mb-3">Contoh: <b class="text-monospace">{{ contoh_sert }}</b></div>
+ <div class="form-row">
+ <div class="form-group col-md-12"><label>Formula nomor surat pengantar</label><input name="format_nomor_surat" class="form-control text-monospace" value="{{ nilai.format_nomor_surat }}" required></div>
+ </div>
+ <div class="small">Contoh: <b class="text-monospace">{{ contoh_surat }}</b></div>
+
+ <div class="alert alert-warning small mt-3 mb-0"><i class="fas fa-exclamation-triangle"></i>
+ Kode klasifikasi bawaan <b>DIK.1.1</b> adalah contoh untuk Diklat/STTPL. Sesuaikan dengan
+ <b>Klasifikasi Arsip</b> dan kode unit pengolah yang berlaku di lingkungan Instansi Anda.
+ Nomor urut <code>{N}</code> direset tiap tahun.
+ </div>
+ </div>
+ </div>
+ </div>
+</div>
+<div class="card shadow mb-4 border-left-info">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-envelope mr-1"></i> Notifikasi Email</h6></div>
+ <div class="card-body">
+ <div class="custom-control custom-switch mb-2">
+ <input type="checkbox" class="custom-control-input" id="emailNotifikasi" name="email_notifikasi" value="1" {{ 'checked' if nilai.email_notifikasi == '1' }}>
+ <label class="custom-control-label font-weight-bold" for="emailNotifikasi">Aktifkan notifikasi email</label>
+ </div>
+ <div class="small text-gray-600 mb-3">Bila aktif, akun peserta langsung aktif setelah absensi (kata sandi dikirim sekali ke email), dan email <b>"Sertifikat Anda telah tersedia"</b> dikirim begitu nomor sertifikat terbit.</div>
+ <div class="alert {{ 'alert-success' if email_aktif else 'alert-secondary' }} small py-2 mb-3">
+ <i class="fas {{ 'fa-check-circle' if email_aktif else 'fa-info-circle' }} mr-1"></i>
+ Status: <b>{{ 'Notifikasi email AKTIF' if email_aktif else 'Notifikasi email NONAKTIF' }}</b>
+ </div>
+ <div class="form-row">
+ <div class="form-group col-md-7"><label>SMTP host</label><input name="smtp_host" class="form-control" value="{{ nilai.smtp_host }}" placeholder="smtp.gmail.com"></div>
+ <div class="form-group col-md-3"><label>Port</label><input name="smtp_port" class="form-control" value="{{ nilai.smtp_port }}" placeholder="587"></div>
+ <div class="form-group col-md-2"><label class="d-block">&nbsp;</label>
+ <div class="custom-control custom-switch pt-2"><input type="checkbox" class="custom-control-input" id="smtpTls" name="smtp_tls" value="1" {{ 'checked' if nilai.smtp_tls == '1' }}><label class="custom-control-label small" for="smtpTls" title="STARTTLS">TLS</label></div>
+ </div>
+ </div>
+ <div class="form-row">
+ <div class="form-group col-md-6"><label>Email pengirim</label><input name="smtp_from" class="form-control" value="{{ nilai.smtp_from }}" placeholder="SIMA Instansi &lt;noreply@umum.go.id&gt;"></div>
+ <div class="form-group col-md-3"><label>User SMTP (opsional)</label><input name="smtp_user" class="form-control" value="{{ nilai.smtp_user }}"></div>
+ <div class="form-group col-md-3"><label>Kata sandi SMTP</label><input type="password" name="smtp_password" class="form-control" value="{{ nilai.smtp_password }}" autocomplete="new-password"></div>
+ </div>
+ <small class="text-muted">Kata sandi tidak ditampilkan lagi setelah disimpan. Biarkan kolom kosong untuk mempertahankan kata sandi lama. Environment variable <code>SIMA_SMTP_*</code> dipakai bila kolom dikosongkan.</small>
+ </div>
+</div>
+<div class="card shadow mb-4 border-left-success">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-globe-asia"></i> Halaman Publik</h6></div>
+ <div class="card-body d-flex flex-column flex-md-row align-items-md-center">
+ <div class="custom-control custom-switch mr-4 mb-2 mb-md-0">
+ <input type="checkbox" class="custom-control-input" id="publikAgenda" name="publik_tampil_agenda" value="1" {{ 'checked' if pengaturan('publik_tampil_agenda') == '1' }}>
+ <label class="custom-control-label font-weight-bold" for="publikAgenda">Tampilkan agenda kegiatan di halaman publik</label>
+ </div>
+ <div class="small text-gray-600">Hanya agenda <b>hari ini</b> dan <b>besok</b> yang ditandai <i>“Tampil di halaman publik”</i> pada form kegiatan.
+ Agenda sebelumnya dapat dilihat peserta di dashboard masing-masing.
+ <a href="{{ url_for('main.landing') }}" target="_blank">Lihat halaman publik <i class="fas fa-external-link-alt"></i></a></div>
+ </div>
+</div>
+<button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Simpan Pengaturan</button>
+</form>
+
+<div class="card shadow-sm mb-4"><div class="card-body d-flex flex-wrap align-items-center">
+ <div class="mr-auto mb-2 mb-sm-0 small text-gray-600">
+ <b><i class="fas fa-paper-plane text-primary mr-1"></i> Uji pengiriman email</b><br>
+ Kirim email contoh untuk memastikan konfigurasi SMTP bekerja.
+ </div>
+ <form method="post" action="{{ url_for('admin.email_uji') }}" class="form-inline">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <input type="email" name="email" class="form-control form-control-sm mr-2" placeholder="email@tujuan.go.id" required>
+ <button class="btn btn-sm btn-outline-primary"><i class="fas fa-paper-plane mr-1"></i> Kirim Uji</button>
+ </form>
+</div></div>
+{% endblock %}

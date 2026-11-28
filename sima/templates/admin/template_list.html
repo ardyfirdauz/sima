@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Template Desain{% endblock %}
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+ <div>
+ <h1 class="h3 mb-0 text-gray-800">Atur Template Desain Sertifikat</h1>
+ <div class="small text-gray-600">Kelola desain sertifikat: buka desainer, pratinjau PDF, duplikat, ganti nama, atau tetapkan sebagai default.
+ Kegiatan yang tidak punya desain sendiri memakai desain <b>default</b>.</div>
+ </div>
+ <form method="post" action="{{ url_for('admin.template_baru') }}" class="mt-2 mt-sm-0">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <div class="btn-group">
+ <button name="orientasi" value="landscape" class="btn btn-primary btn-sm"><i class="fas fa-plus"></i> Lanskap</button>
+ <button name="orientasi" value="portrait" class="btn btn-outline-primary btn-sm">Potret</button>
+ </div>
+ </form>
+</div>
+<div class="row">
+ {% for t in data %}
+ <div class="col-xl-4 col-md-6 mb-4">
+ <div class="card shadow h-100">
+ <div class="card-body d-flex flex-column">
+ <div class="thumb-desain {{ t.orientasi }} mb-3">
+ {% if t.thumbnail %}<img src="{{ t.thumbnail }}" alt="">{% else %}
+ <div class="text-center text-gray-500 small p-3"><i class="fas fa-palette fa-2x mb-2"></i><br>Belum didesain<br>(memakai layout bawaan)</div>{% endif %}
+ </div>
+ <div class="mb-2">
+ <div class="font-weight-bold text-gray-800 text-truncate">{{ t.nama }}</div>
+ <div class="small text-gray-600">{{ 'Lanskap' if t.orientasi == 'landscape' else 'Potret' }} · diperbarui {{ t.diperbarui|tgl }}</div>
+ <div class="mt-1">
+ {% if t.id == default_id %}<span class="badge badge-success">Default</span>{% endif %}
+ <span class="badge badge-light border">{{ pakai.get(t.id, 0) }} kegiatan memakai</span>
+ </div>
+ </div>
+
+ <div class="mt-auto">
+ <div class="d-flex flex-wrap">
+ <a href="{{ url_for('admin.desainer', tid=t.id) }}" class="btn btn-sm btn-primary mr-1 mb-1"><i class="fas fa-paint-brush"></i> Desain</a>
+ <a href="{{ url_for('admin.desain_pratinjau', tid=t.id) }}" target="_blank" class="btn btn-sm btn-outline-primary mr-1 mb-1"><i class="fas fa-file-pdf"></i> Pratinjau</a>
+ <form method="post" action="{{ url_for('admin.desain_duplikat', tid=t.id) }}" class="mr-1 mb-1 d-inline">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="btn btn-sm btn-outline-secondary"><i class="fas fa-copy"></i> Duplikat</button>
+ </form>
+ {% if t.id != default_id %}
+ <form method="post" action="{{ url_for('admin.desain_jadikan_default', tid=t.id) }}" class="mr-1 mb-1 d-inline">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="btn btn-sm btn-outline-success"><i class="fas fa-star"></i> Jadikan default</button>
+ </form>
+ {% endif %}
+ </div>
+
+ <details class="mt-2">
+ <summary class="small text-gray-700" style="cursor:pointer">Ganti nama</summary>
+ <form method="post" action="{{ url_for('admin.desain_ganti_nama', tid=t.id) }}" class="d-flex mt-2">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <input name="nama" class="form-control form-control-sm" value="{{ t.nama }}" maxlength="120" required>
+ <button class="btn btn-sm btn-primary ml-2">Simpan</button>
+ </form>
+ </details>
+
+ <form method="post" action="{{ url_for('admin.desain_hapus', tid=t.id) }}" class="mt-2"
+ data-konfirmasi="Hapus desain “{{ t.nama }}”? Tindakan ini tidak dapat dibatalkan.">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ {% if pakai.get(t.id, 0) %}
+ <button class="btn btn-sm btn-light border text-danger" disabled title="Masih dipakai {{ pakai.get(t.id) }} kegiatan"><i class="fas fa-trash"></i> Hapus</button>
+ {% else %}
+ <button class="btn btn-sm btn-light border text-danger"><i class="fas fa-trash"></i> Hapus</button>
+ {% endif %}
+ </form>
+ </div>
+ </div>
+ </div>
+ </div>
+ {% else %}
+ <div class="col-12 text-center text-gray-500 py-5">Belum ada desain.</div>
+ {% endfor %}
+</div>
+{% endblock %}

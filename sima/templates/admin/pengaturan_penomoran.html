@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Penomoran Surat{% endblock %}
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+ <div>
+ <h1 class="h3 mb-1 text-gray-800">Penomoran Surat</h1>
+ <div class="small text-gray-600">Formula nomor sertifikat dan surat pengantar sesuai Tata Naskah Dinas Instansi.</div>
+ </div>
+ <a href="{{ url_for('admin.pengaturan_aplikasi') }}" class="btn btn-sm btn-light border mt-2 mt-sm-0"><i class="fas fa-desktop mr-1"></i> Pengaturan Aplikasi</a>
+</div>
+
+<div class="alert alert-success border small"><i class="fas fa-leaf mr-1"></i>
+ <b>Dasar:</b> Tata Naskah Dinas . Struktur <code>{J}.{N}/{JAB}/{UP}/{K}/{B}/{BL}/{Y}</code>
+ — contoh: <span class="text-monospace">SF.27/UMUM/DIK.1.1/B/11/2026</span>.
+</div>
+
+<form method="post">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row">
+ <div class="col-lg-8">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-hashtag mr-1"></i> Penomoran Naskah Dinas</h6></div>
+ <div class="card-body">
+ <p class="small text-gray-700">Sesuaikan dengan kode jabatan, unit pengolah, dan klasifikasi arsip instansi. Formula bawaan sudah mengikuti contoh Tata Naskah Dinas.</p>
+
+ <h6 class="font-weight-bold text-gray-800 small mt-3">Kode unsur nomor</h6>
+ <div class="form-row">
+ <div class="form-group col-md-3"><label>Jenis sertifikat <code>{J}</code></label><input name="jenis_sertifikat" class="form-control text-monospace" value="{{ nilai.jenis_sertifikat }}" required maxlength="6"></div>
+ <div class="form-group col-md-3"><label>Jenis surat <code>{J}</code></label><input name="jenis_surat" class="form-control text-monospace" value="{{ nilai.jenis_surat }}" required maxlength="6"></div>
+ <div class="form-group col-md-3"><label>Jabatan <code>{JAB}</code></label><input name="kode_jabatan" class="form-control text-monospace" value="{{ nilai.kode_jabatan }}" required maxlength="30"></div>
+ <div class="form-group col-md-3"><label>Unit pengolah <code>{UP}</code></label><input name="kode_unit" class="form-control text-monospace" value="{{ nilai.kode_unit }}" maxlength="30" placeholder="(kosong: Pasal 47 ayat 3)"></div>
+ </div>
+ <div class="form-row">
+ <div class="form-group col-md-3"><label>Keamanan <code>{B}</code></label><select name="kode_keamanan" class="custom-select text-monospace">
+ {% for kode, label in [('B', 'B – Biasa'), ('T', 'T – Terbatas'), ('R', 'R – Rahasia'), ('SR', 'SR – Sangat Rahasia')] %}
+ <option value="{{ kode }}" {{ 'selected' if nilai.kode_keamanan == kode }}>{{ label }}</option>
+ {% endfor %}</select></div>
+ <div class="form-group col-md-4"><label>Klasifikasi sertifikat <code>{K}</code></label><input name="klasifikasi_sertifikat" class="form-control text-monospace" value="{{ nilai.klasifikasi_sertifikat }}" required maxlength="40"></div>
+ <div class="form-group col-md-5"><label>Klasifikasi surat <code>{K}</code></label><input name="klasifikasi_surat" class="form-control text-monospace" value="{{ nilai.klasifikasi_surat }}" required maxlength="40"></div>
+ </div>
+
+ <hr>
+ <h6 class="font-weight-bold text-gray-800 small ">Formula</h6>
+ <div class="form-group"><label>Formula nomor sertifikat</label><input name="format_nomor" class="form-control text-monospace" value="{{ nilai.format_nomor }}" required>
+ <small class="text-muted">Contoh: <b class="text-monospace">{{ contoh_sert }}</b></small></div>
+ <div class="form-group mb-0"><label>Formula nomor surat pengantar</label><input name="format_nomor_surat" class="form-control text-monospace" value="{{ nilai.format_nomor_surat }}" required>
+ <small class="text-muted">Contoh: <b class="text-monospace">{{ contoh_surat }}</b></small></div>
+
+ <div class="alert alert-warning small mt-3 mb-0"><i class="fas fa-exclamation-triangle"></i>
+ Kode klasifikasi arsip bawaan <b>DIK.1.1</b> diambil dari contoh. Sesuaikan dengan <b>Klasifikasi Arsip</b> Instansi.
+ Nomor urut <code>{N}</code> direset tiap tahun; <code>{UP}</code> boleh kosong untuk pejabat administrator (Pasal 47 ayat 3).
+ </div>
+ </div>
+ </div>
+ <button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Simpan Penomoran</button>
+ </div>
+ <div class="col-lg-4">
+ <div class="card shadow-sm mb-4 border-left-primary"><div class="card-body small">
+ <b><i class="fas fa-circle-info text-primary mr-1"></i> Arti parameter</b>
+ <ul class="pl-3 mt-2 mb-0">
+ <li><code>{J}</code> — kode jenis naskah (SF sertifikat, SP surat pengantar).</li>
+ <li><code>{N}</code> — nomor urut, direset tiap tahun.</li>
+ <li><code>{JAB}</code> — kode jabatan/unit kerja.</li>
+ <li><code>{UP}</code> — kode unit pengolah (boleh kosong).</li>
+ <li><code>{K}</code> — klasifikasi arsip.</li>
+ <li><code>{B}</code> — klasifikasi keamanan: B / T / R / SR.</li>
+ <li><code>{BL}</code> — bulan angka, <code>{MM}</code> dua digit, <code>{M}</code> romawi, <code>{Y}</code> tahun.</li>
+ <li><code>{S}</code> — urut peserta dalam kegiatan (sertifikat).</li>
+ </ul>
+ </div></div>
+ </div>
+</div>
+</form>
+{% endblock %}

@@ -1,0 +1,66 @@
+/* ============================================================
+   tokens.css — satu sumber variabel warna, font, dan tema.
+   Dimuat sebelum app.css.
+   ============================================================ */
+:root {
+    --keh-hijau: #334155;
+    --keh-hijau-tua: #1e293b;
+    --keh-hijau-terang: #475569;
+    --keh-emas: #64748b;
+    --keh-krem: #F7FBF7;
+}
+/* Figtree — SIL OFL. woff2 untuk browser; .ttf tetap disimpan untuk pembuatan PDF. */
+@font-face { font-family: "Figtree"; src: url("../fonts/Figtree-Regular.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("../fonts/Figtree-SemiBold.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url("../fonts/Figtree-Bold.woff2") format("woff2"); font-weight: 700 900; font-display: swap; }
+
+:root {
+    --sb-primary: var(--keh-hijau);
+    --sb-primary-dark: var(--keh-hijau-tua);
+    --sb-primary-light: var(--keh-hijau-terang);
+    --sb-accent: var(--keh-emas);
+    --sb-tint: var(--keh-krem);
+
+    --sb-surface: #ffffff;
+    --sb-bg: #f8f9fc;              /* abu-abu khas SB Admin 2 */
+    --sb-border: #e3e6f0;
+    --sb-text: #5a5c69;
+    --sb-heading: #2e3a59;
+    --sb-muted: #5f6472;          /* 5.9:1 di atas putih — teks sekunder tetap terbaca */
+    --sb-primary-text: var(--sb-primary); /* Aksen yang kontras untuk teks di permukaan terang */
+    --sb-primary-light-text: #93b0ff;     /* Aksen yang kontras untuk teks di permukaan gelap */
+    --sb-accent-bg: var(--sb-primary-text);
+    --sb-on-accent: #ffffff;
+    --sb-ring: rgba(51, 65, 85, .18);
+    --sb-shadow: 0 .15rem 1.75rem 0 rgba(58, 59, 69, .15);
+    --sb-on-primary: #ffffff;
+
+    /* Empat aksen kartu statistik: tetap kontras satu sama lain */
+    --sb-kartu-1: #4e73df;
+    --sb-kartu-2: #7961f0;
+    --sb-kartu-3: #1cc88a;
+    --sb-kartu-4: #36b9cc;
+}
+html[data-warna="netral"] { --keh-hijau:#334155; --keh-hijau-tua:#1e293b; --keh-hijau-terang:#475569; --keh-emas:#64748b; --keh-krem:#f7fbf7; --sb-bg:#f8f9fc; --sb-ring:rgba(51,65,85,.18); --sb-primary-text:#334155; --sb-primary-light-text:#cbd5e1; --sb-kartu-1:#334155; --sb-kartu-2:#475569; --sb-kartu-3:#1e293b; --sb-kartu-4:#64748b; }
+html[data-warna="biru"]   { --keh-hijau:#4e73df; --keh-hijau-tua:#224abe; --keh-hijau-terang:#6e8ee7; --keh-emas:#f6c23e; --keh-krem:#f2f5ff; --sb-bg:#f8f9ff; --sb-ring:rgba(78,115,223,.22); --sb-primary-text:#2d55c0; --sb-primary-light-text:#93b0ff; --sb-kartu-1:#2d55c0; --sb-kartu-2:#5741c4; --sb-kartu-3:#13855c; --sb-kartu-4:#1a7480; }
+html[data-warna="hijau"]  { --keh-hijau:#1cc88a; --keh-hijau-tua:#13855c; --keh-hijau-terang:#4ed9a3; --keh-emas:#f6c23e; --keh-krem:#f0fbf6; --sb-bg:#f7fcfa; --sb-ring:rgba(28,200,138,.22); --sb-primary-text:#0f7d57; --sb-primary-light-text:#5ee0ad; --sb-kartu-1:#0f7d57; --sb-kartu-2:#1a7480; --sb-kartu-3:#2d55c0; --sb-kartu-4:#4f38ad; }
+html[data-warna="teal"]   { --keh-hijau:#36b9cc; --keh-hijau-tua:#14606a; --keh-hijau-terang:#63cbd9; --keh-emas:#f6c23e; --keh-krem:#f1fafb; --sb-bg:#f8fcfd; --sb-ring:rgba(54,185,204,.22); --sb-primary-text:#1a7480; --sb-primary-light-text:#6fd3df; --sb-kartu-1:#1a7480; --sb-kartu-2:#0f7d57; --sb-kartu-3:#2d55c0; --sb-kartu-4:#4f38ad; }
+html[data-warna="ungu"]   { --keh-hijau:#7961f0; --keh-hijau-tua:#5741c4; --keh-hijau-terang:#9a86f4; --keh-emas:#f6c23e; --keh-krem:#f7f5ff; --sb-bg:#faf9ff; --sb-ring:rgba(121,97,240,.22); --sb-primary-text:#4f38ad; --sb-primary-light-text:#b7a6ff; --sb-kartu-1:#4f38ad; --sb-kartu-2:#2d55c0; --sb-kartu-3:#0f7d57; --sb-kartu-4:#1a7480; }
+html[data-warna="oranye"] { --keh-hijau:#e08a00; --keh-hijau-tua:#7f4a00; --keh-hijau-terang:#eda536; --keh-emas:#4e73df; --keh-krem:#fff9ef; --sb-bg:#fffcf7; --sb-ring:rgba(224,138,0,.22); --sb-primary-text:#995a00; --sb-primary-light-text:#f0b25c; --sb-kartu-1:#995a00; --sb-kartu-2:#ab2115; --sb-kartu-3:#2d55c0; --sb-kartu-4:#0f7d57; }
+html[data-warna="resmi"]  { --keh-hijau:#12355b; --keh-hijau-tua:#0b2440; --keh-hijau-terang:#2b5c8f; --keh-emas:#b8892b; --keh-krem:#eef3f9; --sb-bg:#f4f6f9; --sb-ring:rgba(18,53,91,.16); --sb-primary-text:#12355b; --sb-primary-light-text:#8fb6e8; --sb-kartu-1:#12355b; --sb-kartu-2:#995a00; --sb-kartu-3:#0f7d57; --sb-kartu-4:#2b5c8f; }
+html[data-warna="merah"]  { --keh-hijau:#e74a3b; --keh-hijau-tua:#ab2115; --keh-hijau-terang:#ee7265; --keh-emas:#f6c23e; --keh-krem:#fff6f5; --sb-bg:#fffafa; --sb-ring:rgba(231,74,59,.22); --sb-primary-text:#ab2115; --sb-primary-light-text:#ff9a90; --sb-kartu-1:#ab2115; --sb-kartu-2:#995a00; --sb-kartu-3:#2d55c0; --sb-kartu-4:#0f7d57; }
+
+html[data-tema="gelap"] {
+    color-scheme: dark;
+    --sb-primary-text: var(--sb-primary-light-text);
+    --sb-on-accent: #0b1220;
+    --sb-surface: #111c2e;
+    --sb-bg: #0b1220;
+    --sb-border: #263449;
+    --sb-text: #cbd5e1;
+    --sb-heading: #e2e8f0;
+    --sb-muted: #94a3b8;
+    --sb-tint: #16263b;
+    --sb-shadow: 0 .15rem 1.75rem 0 rgba(0,0,0,.45);
+    --sb-on-primary: #ffffff;
+}

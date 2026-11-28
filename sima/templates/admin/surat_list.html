@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Surat Pengantar{% endblock %}
+{% block content %}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+ <div>
+ <h1 class="h3 mb-1 text-gray-800">Surat Pengantar & Registrasi Srikandi</h1>
+ <div class="small text-gray-600">Penomoran <b>{{ pengaturan('jenis_surat') or 'SP' }}</b> sesuai Tata Naskah Dinas:
+ <code>{{ pengaturan('format_nomor_surat') }}</code> → contoh <b>{{ contoh_nomor }}</b></div>
+ </div>
+ <div class="mt-2 mt-sm-0">
+ <a href="{{ url_for('admin.surat_templat_contoh') }}" class="btn btn-sm btn-light border"><i class="fas fa-file-word text-primary mr-1"></i> Templat Word</a>
+ <a href="{{ url_for('admin.metadata_srikandi') }}" class="btn btn-sm btn-success"><i class="fas fa-file-excel mr-1"></i> Ekspor registrasi</a>
+ </div>
+</div>
+
+<div class="row">
+ {% set kartu = [
+ ('primary', 'Total Surat', stat.semua, 'fa-envelope-open-text'),
+ ('info', 'Nomor Srikandi', stat.srikandi, 'fa-robot'),
+ ('success', 'Nomor Aplikasi', stat.aplikasi, 'fa-cogs'),
+ ('warning', 'Nomor Manual', stat.manual, 'fa-pen'),
+ ] %}
+ {% for warna, label, nilai, ikon in kartu %}
+ <div class="col-xl-3 col-md-6 mb-4">
+ <div class="card border-left-{{ warna }} shadow h-100 py-2">
+ <div class="card-body"><div class="row no-gutters align-items-center">
+ <div class="col mr-2">
+ <div class="text-xs font-weight-bold text-{{ warna }} mb-1">{{ label }}</div>
+ <div class="h5 mb-0 font-weight-bold text-gray-800">{{ nilai }}</div>
+ </div>
+ <div class="col-auto"><i class="fas {{ ikon }} fa-2x text-gray-300"></i></div>
+ </div></div>
+ </div>
+ </div>
+ {% endfor %}
+</div>
+
+<div class="card shadow mb-4">
+ <div class="card-header py-3">
+ <div class="d-flex flex-wrap justify-content-between align-items-center">
+ <ul class="nav nav-pills small mr-auto">
+ {% for key, label in [('','Semua'), ('srikandi','Srikandi'), ('aplikasi','Aplikasi'), ('manual','Manual')] %}
+ <li class="nav-item">
+ <a class="nav-link py-1 {{ 'active' if mode == key }}" href="{{ url_for('admin.surat_list', mode=key or None, q=q or None) }}">
+ {{ label }} <span class="small">{{ stat[key or 'semua'] }}</span>
+ </a>
+ </li>
+ {% endfor %}
+ </ul>
+ <form method="get" class="form-inline mt-2 mt-md-0 mb-0">
+ <input type="hidden" name="mode" value="{{ mode }}">
+ <div class="input-group input-group-sm" style="width:260px">
+ <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Cari hal / nomor / tujuan">
+ <div class="input-group-append"><button class="btn btn-outline-secondary" title="Cari"><i class="fas fa-search"></i></button></div>
+ </div>
+ {% if q or mode %}<a href="{{ url_for('admin.surat_list') }}" class="btn btn-sm btn-light ml-2">Reset</a>{% endif %}
+ </form>
+ </div>
+ </div>
+
+ <div class="card-body py-2 border-bottom bg-light small text-gray-600">
+ Menampilkan <b>{{ pag.items|length }}</b> dari <b>{{ pag.total }}</b> surat · halaman <b>{{ pag.page }}</b> dari <b>{{ pag.pages }}</b>
+ </div>
+
+ <div class="table-responsive">
+ <table class="table table-sm table-hover mb-0">
+ <thead class="thead-light"><tr><th class="pl-3">Nomor</th><th>Hal / Kegiatan</th><th>Tanggal</th><th>Sumber</th><th class="text-right pr-3">Aksi</th></tr></thead>
+ <tbody>
+ {% for s in pag.items %}
+ <tr>
+ <td class="pl-3 small text-nowrap">
+ {% if s.nomor %}<b class="text-monospace">{{ s.nomor }}</b>{% else %}<span class="text-warning">menunggu Srikandi</span>{% endif %}
+ <div class="mt-1">
+ {% if s.mode_nomor == 'manual' %}<span class="badge badge-warning">nomor manual</span>
+ {% elif s.mode_nomor == 'aplikasi' %}<span class="badge badge-info">nomor aplikasi</span>
+ {% else %}<span class="badge badge-success">nomor Srikandi</span>{% endif %}
+ </div>
+ <details class="mt-1">
+ <summary class="text-primary" style="cursor:pointer">{{ 'Ubah nomor' if s.nomor else 'Catat nomor' }}</summary>
+ <form method="post" action="{{ url_for('admin.surat_catat_nomor', sid=s.id) }}" class="form-inline mt-1">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <input name="nomor" class="form-control form-control-sm mr-1" value="{{ s.nomor or '' }}" placeholder="{{ contoh_nomor }}" style="width:230px" required>
+ <button class="btn btn-sm btn-outline-success"><i class="fas fa-check"></i></button>
+ </form>
+ </details>
+ </td>
+ <td>
+ <div class="font-weight-bold text-gray-800">{{ s.hal }}</div>
+ <div class="small text-gray-600">Yth. {{ s.tujuan }} · {{ s.kegiatan.judul }}</div>
+ </td>
+ <td class="small text-nowrap">{{ s.tanggal|tgl }}</td>
+ <td class="small">{{ 'Online' if s.sumber == 'online' else 'Templat Word' }}</td>
+ <td class="text-right pr-3 text-nowrap">
+ <a href="{{ url_for('admin.surat_unduh', sid=s.id) }}" class="btn btn-sm btn-primary"><i class="fas fa-file-word mr-1"></i> DOCX</a>
+ <form method="post" action="{{ url_for('admin.surat_hapus', sid=s.id) }}" class="d-inline" data-konfirmasi="Hapus surat pengantar ini?">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="btn btn-sm btn-light border text-danger"><i class="fas fa-trash"></i></button>
+ </form>
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="5" class="text-center text-gray-500 py-5">
+ <div class="font-weight-bold">Belum ada surat pengantar yang cocok.</div>
+ <div class="small mt-1">Buat dari halaman detail kegiatan.</div>
+ {% if q or mode %}<a href="{{ url_for('admin.surat_list') }}" class="btn btn-sm btn-outline-primary mt-3">Reset filter</a>{% endif %}
+ </td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+
+ {% if pag.pages > 1 %}
+ <div class="card-body d-flex flex-wrap justify-content-between align-items-center">
+ <div class="small text-gray-600 mb-2 mb-sm-0">Surat {{ (pag.page - 1) * 20 + 1 }}–{{ (pag.page - 1) * 20 + pag.items|length }} dari {{ pag.total }}</div>
+ <nav aria-label="Navigasi halaman"><ul class="pagination pagination-sm mb-0">
+ <li class="page-item {{ 'disabled' if not pag.has_prev }}">
+ <a class="page-link" href="{{ url_for('admin.surat_list', mode=mode or None, q=q or None, halaman=pag.prev_num or 1) }}">Sebelumnya</a>
+ </li>
+ {% for n in range(hal_awal, hal_akhir + 1) %}
+ <li class="page-item {{ 'active' if n == pag.page }}">
+ <a class="page-link" href="{{ url_for('admin.surat_list', mode=mode or None, q=q or None, halaman=n) }}">{{ n }}</a>
+ </li>
+ {% endfor %}
+ <li class="page-item {{ 'disabled' if not pag.has_next }}">
+ <a class="page-link" href="{{ url_for('admin.surat_list', mode=mode or None, q=q or None, halaman=pag.next_num or pag.page) }}">Berikutnya</a>
+ </li>
+ </ul></nav>
+ </div>
+ {% endif %}
+</div>
+
+<div class="card shadow-sm mb-4"><div class="card-body small text-gray-700">
+ <b><i class="fas fa-route"></i> Alur ke Srikandi:</b>
+ <ol class="mb-0 pl-3 mt-2">
+ <li><b>Otomatis Srikandi</b>: DOCX memuat <code>${nomor_naskah}</code> yang diisi penomoran otomatis Srikandi; catat nomornya kembali di aplikasi.</li>
+ <li><b>Nomor aplikasi</b>: nomor SP dibuat otomatis mengikuti Tata Naskah Dinas, lalu diregistrasikan sebagai nomor manual di Srikandi.</li>
+ <li><b>Nomor manual</b>: ketik nomor SP sendiri dengan struktur <code>{{ pengaturan('format_nomor_surat') }}</code> (contoh <b>{{ contoh_nomor }}</b>). Aplikasi memeriksa kesesuaian format sebelum menyimpan, lalu nomor langsung tercetak di DOCX.</li>
+ </ol>
+</div></div>
+{% endblock %}

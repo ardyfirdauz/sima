@@ -1,0 +1,27 @@
+{% extends "auth/_layout.html" %}
+{% set ilustrasi = 'undraw_profile_3.svg' %}
+{% block title %}Aktivasi Akun{% endblock %}
+{% block content %}
+<div class="text-center mb-4">
+ <h1 class="h4 text-gray-900">Aktivasi Akun Peserta</h1>
+ <p class="small text-gray-600">Sudah pernah absen tanpa login? Buat kata sandi untuk mengunduh sertifikat Anda.</p>
+</div>
+<form method="post" class="user">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <div class="form-group"><input type="email" name="email" value="{{ email }}" class="form-control form-control-user" placeholder="Email yang dipakai saat absensi" required></div>
+ <div class="form-group row">
+ <div class="col-sm-6 mb-3 mb-sm-0"><input name="nip" inputmode="numeric" class="form-control form-control-user" placeholder="NIP (bila ASN)"></div>
+ <div class="col-sm-6"><input name="no_hp" inputmode="tel" class="form-control form-control-user" placeholder="No. HP (bila tanpa NIP)"></div>
+ </div>
+ <div class="form-group row">
+ <div class="col-sm-6 mb-3 mb-sm-0"><input type="password" name="password" class="form-control form-control-user" placeholder="Kata sandi baru (min. 8)" required minlength="8"></div>
+ <div class="col-sm-6"><input type="password" name="password2" class="form-control form-control-user" placeholder="Ulangi kata sandi" required></div>
+ </div>
+ <button class="btn btn-primary btn-user btn-block"><i class="fas fa-user-shield mr-1"></i> Aktifkan Akun</button>
+</form>
+<hr>
+<div class="text-center small">
+ <a href="{{ url_for('auth.login') }}">Sudah aktif? Masuk</a> ·
+ <a href="{{ url_for('main.landing') }}">Agenda kegiatan</a>
+</div>
+{% endblock %}

@@ -1,0 +1,406 @@
+{#
+ Komponen gambar vektor (SVG inline) netral – Sistem Agenda & Sertifikat.
+ Animasi & interaksi: static/css/app.css + static/js/vektor.js
+ (otomatis nonaktif bila pengguna memilih "kurangi gerakan").
+#}
+
+{# ---------- Ilustrasi keadaan kosong: kalender + tanda centang ---------- #}
+{% macro kosong(judul, teks='') -%}
+<div class="vektor-kosong text-center">
+ <svg viewBox="0 0 200 140" width="180" role="img" aria-label="Belum ada data">
+ <ellipse cx="100" cy="128" rx="78" ry="8" fill="#e2e8f0"/>
+ <g class="kalender-ayun">
+ <rect x="52" y="22" width="96" height="86" rx="10" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+ <rect x="52" y="22" width="96" height="22" rx="10" fill="#475569"/><rect x="52" y="34" width="96" height="10" fill="#475569"/>
+ <rect x="70" y="14" width="6" height="16" rx="3" fill="#1e293b"/><rect x="124" y="14" width="6" height="16" rx="3" fill="#1e293b"/>
+ <g fill="#e2e8f0">{% for i in range(3) %}{% for j in range(4) %}<rect x="{{ 62 + j * 20 }}" y="{{ 52 + i * 17 }}" width="14" height="11" rx="3"/>{% endfor %}{% endfor %}</g>
+ </g>
+ <g transform="translate(160 118)">
+ <circle r="14" fill="#64748b"/>
+ <path d="M-6 0 l4 4 l8 -8" fill="none" stroke="#ffffff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+ </svg>
+ <div class="font-weight-bold text-gray-800 mt-2">{{ judul }}</div>
+ {% if teks %}<div class="small text-gray-600">{{ teks }}</div>{% endif %}
+</div>
+{%- endmacro %}
+
+{# ---------- Gauge melingkar (persentase) ---------- #}
+{% macro gauge(persen, label='', warna='#475569', ukuran=140) -%}
+{%- set p = [[persen|float, 0]|max, 100]|min -%}
+<div class="vektor-gauge" style="--nilai: {{ p }};" data-vektor-tip="{{ label }}: {{ p|round(1) }}%">
+ <svg viewBox="0 0 120 120" width="{{ ukuran }}" height="{{ ukuran }}" role="img" aria-label="{{ label }} {{ p|round }} persen">
+ <circle cx="60" cy="60" r="50" fill="none" stroke="#e2e8f0" stroke-width="12"/>
+ <circle class="gauge-isi" cx="60" cy="60" r="50" fill="none" stroke="{{ warna }}" stroke-width="12" stroke-linecap="round"
+ stroke-dasharray="314.16" stroke-dashoffset="{{ 314.16 * (1 - p / 100) }}" transform="rotate(-90 60 60)"/>
+ <text x="60" y="60" text-anchor="middle" font-size="24" font-weight="800" fill="currentColor" font-family="Figtree, Arial, sans-serif">{{ p|round|int }}%</text>
+ <text x="60" y="78" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7" font-family="Arial, sans-serif">{{ label }}</text>
+ </svg>
+</div>
+{%- endmacro %}
+
+{# ---------- Grid kehadiran: setiap titik = satu peserta (terisi = hadir) ---------- #}
+{% macro kehadiran_grid(peserta) -%}
+{%- set maks = 80 -%}
+{%- set tampil = peserta[:maks] -%}
+<div class="vektor-pohon-hadir">
+ <svg viewBox="0 0 260 260" width="260" height="260" role="img" aria-label="Grafik kehadiran peserta">
+ {% if not peserta %}
+ <text x="130" y="130" text-anchor="middle" font-size="12" fill="#6b7280" font-family="Arial, sans-serif">Belum ada peserta</text>
+ {% endif %}
+ {# batang pohon #}
+ <rect x="122" y="225" width="16" height="30" rx="4" fill="#7c5e3c"/>
+ <path d="M130 225 Q 90 190 60 150" stroke="#7c5e3c" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M130 225 Q 170 190 200 150" stroke="#7c5e3c" stroke-width="6" fill="none" stroke-linecap="round"/>
+ <path d="M130 200 Q 100 170 80 130" stroke="#7c5e3c" stroke-width="4" fill="none" stroke-linecap="round"/>
+ <path d="M130 200 Q 160 170 180 130" stroke="#7c5e3c" stroke-width="4" fill="none" stroke-linecap="round"/>
+ {% for p in tampil %}
+ {% set i = loop.index0 %}
+ {% if i < 2 %}{% set row = 0 %}{% set col = i %}{% set cols = 2 %}
+ {% elif i < 6 %}{% set row = 1 %}{% set col = i - 2 %}{% set cols = 4 %}
+ {% elif i < 12 %}{% set row = 2 %}{% set col = i - 6 %}{% set cols = 6 %}
+ {% elif i < 20 %}{% set row = 3 %}{% set col = i - 12 %}{% set cols = 8 %}
+ {% else %}{% set row = 4 + (i - 20) // 10 %}{% set col = (i - 20) % 10 %}{% set cols = 10 %}
+ {% endif %}
+ {% set x = 14 + (10 - cols) * 12 + col * 24 %}
+ {% set y = 14 + row * 22 %}
+ <circle class="daun {{ 'daun-hadir' if p.hadir else 'daun-belum' }}" cx="{{ x }}" cy="{{ y }}" r="9"
+ style="animation-delay: {{ loop.index0 * 15 }}ms"
+ tabindex="0" data-vektor-tip="{{ p.user.nama }} — {{ ('hadir ' ~ (p.waktu_hadir|jam)) if p.hadir else 'belum hadir' }}"/>
+ {% endfor %}
+ </svg>
+ {% if peserta|length > maks %}<div class="small text-gray-500 text-center">+{{ peserta|length - maks }} peserta lain</div>{% endif %}
+ <div class="d-flex justify-content-center small text-gray-600 mt-1">
+ <span class="mr-3"><span class="legenda-daun daun-hadir"></span> Hadir</span>
+ <span><span class="legenda-daun daun-belum"></span> Belum hadir</span>
+ </div>
+</div>
+{%- endmacro %}
+
+{# ---------- Grafik agenda: setiap batang = satu kegiatan, tinggi = jumlah peserta ---------- #}
+{% macro agenda_grafik(daftar) -%}{%- set n = [daftar|length, 1]|max -%}
+{%- set jarak = [880 / n, 60]|min -%}
+<div class="vektor-hutan-agenda">
+ <svg viewBox="0 0 1000 230" preserveAspectRatio="xMidYMax meet" role="img" aria-label="Grafik agenda: setiap batang mewakili satu kegiatan">
+ <line x1="40" y1="190" x2="960" y2="190" stroke="#cbd5e1" stroke-width="2"/>
+ {% for t in daftar %}
+ {% set x = 60 + loop.index0 * jarak %}
+ {% set tinggi = 24 + [t.peserta, 10]|min * 12 %}
+ {% set warna = {'berlangsung': '#334155', 'mendatang': '#64748b', 'selesai': '#cbd5e1'}[t.status] %}
+ <a href="{{ t.url }}" class="pohon-agenda status-{{ t.status }}" tabindex="0"
+ data-vektor-tip="{{ t.judul }} · {{ t.tanggal }} · {{ t.peserta }} peserta ({{ t.status }})">
+ <rect x="{{ x - 14 }}" y="{{ 190 - tinggi }}" width="28" height="{{ tinggi }}" rx="6" fill="{{ warna }}"/>
+ <text x="{{ x }}" y="{{ 190 - tinggi - 6 }}" text-anchor="middle" font-size="11" font-weight="700" fill="#374151">{{ t.peserta }}</text>
+ <text x="{{ x }}" y="212" text-anchor="middle" font-size="11" font-weight="700" fill="#374151" font-family="Figtree, Arial, sans-serif">{{ t.hari }}</text>
+ </a>
+ {% else %}
+ <text x="500" y="150" text-anchor="middle" font-size="14" fill="#6b7280" font-family="Arial, sans-serif">Belum ada kegiatan pada periode ini.</text>
+ {% endfor %}
+ </svg>
+</div>
+{%- endmacro %}
+
+{# ---------- Ilustrasi "tambah kegiatan baru" (pengganti animasi tanam kegiatan) ---------- #}
+{% macro tambah_kegiatan() -%}
+<div class="vektor-tambah">
+ <svg viewBox="0 0 460 280" role="img" aria-label="Ilustrasi tambah kegiatan baru">
+ <ellipse cx="230" cy="252" rx="178" ry="13" fill="#cbd5e1" opacity=".5"/>
+ <g class="tk-kartu-belakang">
+ <rect x="104" y="58" width="240" height="160" rx="18" fill="#ffffff" stroke="#cbd5e1" stroke-width="2"/>
+ </g>
+ <g class="tk-kartu">
+ <rect x="66" y="38" width="252" height="172" rx="18" fill="#ffffff" stroke="var(--keh-hijau, #334155)" stroke-width="2"/>
+ <path d="M66 56 a18 18 0 0 1 18 -18 h216 a18 18 0 0 1 18 18 v32 h-252 z" fill="var(--keh-hijau, #334155)"/>
+ <rect x="90" y="30" width="8" height="18" rx="4" fill="#ffffff"/>
+ <rect x="286" y="30" width="8" height="18" rx="4" fill="#ffffff"/>
+ <circle cx="92" cy="78" r="4" fill="var(--keh-hijau, #334155)"/>
+ <rect x="104" y="73" width="128" height="9" rx="4.5" fill="#e2e8f0"/>
+ <g class="tk-baris">
+ <circle cx="96" cy="106" r="4" fill="var(--keh-hijau-terang, #475569)"/>
+ <rect x="110" y="100" width="138" height="8" rx="4" fill="#e2e8f0"/>
+ <rect x="258" y="98" width="38" height="13" rx="6.5" fill="#f1f5f9"/>
+ </g>
+ <g class="tk-baris" style="animation-delay:.12s">
+ <circle cx="96" cy="134" r="4" fill="var(--keh-hijau-terang, #475569)"/>
+ <rect x="110" y="128" width="112" height="8" rx="4" fill="#e2e8f0"/>
+ <rect x="258" y="126" width="38" height="13" rx="6.5" fill="#f1f5f9"/>
+ </g>
+ <g class="tk-baris" style="animation-delay:.24s">
+ <circle cx="96" cy="162" r="4" fill="var(--keh-hijau-terang, #475569)"/>
+ <rect x="110" y="156" width="150" height="8" rx="4" fill="#e2e8f0"/>
+ <rect x="258" y="154" width="38" height="13" rx="6.5" fill="#f1f5f9"/>
+ </g>
+ </g>
+ <g class="tk-chip">
+ <rect x="300" y="24" width="132" height="40" rx="20" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+ <circle cx="320" cy="44" r="11" fill="var(--keh-hijau, #334155)"/>
+ <path d="M320 38.5 v11 M314.5 44 h11" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round"/>
+ <text x="338" y="49" font-size="12" font-weight="700" fill="#334155" font-family="Figtree, Arial, sans-serif">Kegiatan baru</text>
+ </g>
+ <g class="tk-plus">
+ <circle class="tk-cincin" cx="326" cy="196" r="40" fill="none" stroke="var(--keh-hijau, #334155)" stroke-width="2"/>
+ <circle cx="326" cy="196" r="32" fill="var(--keh-hijau, #334155)"/>
+ <path d="M326 181 v30 M311 196 h30" stroke="#ffffff" stroke-width="7" stroke-linecap="round"/>
+ </g>
+ </svg>
+</div>
+{%- endmacro %}
+
+{# ---------- Ilustrasi quick absen: ponsel berisi QR + kegiatan ---------- #}
+{% macro quick_absen(label='Ilustrasi absensi cepat dengan QR') -%}
+<div class="vektor-quick">
+ <svg viewBox="0 0 460 360" role="img" aria-label="{{ label }}">
+ <ellipse cx="232" cy="326" rx="150" ry="10" fill="var(--sb-border, #e3e6f0)" opacity=".7"/>
+
+ {# kartu kegiatan di belakang #}
+ <g>
+  <rect x="40" y="70" width="196" height="128" rx="14" fill="var(--sb-surface, #fff)" stroke="var(--sb-border, #e3e6f0)" stroke-width="2"/>
+  <rect x="40" y="70" width="196" height="30" rx="14" fill="var(--sb-primary-dark, #0b2440)"/>
+  <rect x="40" y="88" width="196" height="12" fill="var(--sb-primary-dark, #0b2440)"/>
+  <circle cx="60" cy="85" r="4" fill="#ffffff" opacity=".7"/>
+  <rect x="74" y="82" width="72" height="6" rx="3" fill="#ffffff" opacity=".45"/>
+  <rect x="60" y="120" width="126" height="8" rx="4" fill="var(--sb-border, #e3e6f0)"/>
+  <rect x="60" y="140" width="96" height="7" rx="3.5" fill="var(--sb-tint, #eef3f9)"/>
+  <circle cx="64" cy="172" r="9" fill="var(--sb-tint, #eef3f9)"/>
+  <rect x="82" y="167" width="70" height="6" rx="3" fill="var(--sb-border, #e3e6f0)"/>
+ </g>
+
+ {# ponsel #}
+ <g>
+  <rect x="238" y="40" width="156" height="272" rx="22" fill="var(--sb-primary-dark, #0b2440)"/>
+  <rect x="246" y="52" width="140" height="248" rx="14" fill="var(--sb-surface, #fff)"/>
+  <rect x="298" y="58" width="36" height="5" rx="2.5" fill="var(--sb-border, #e3e6f0)"/>
+  <rect x="264" y="82" width="104" height="7" rx="3.5" fill="var(--sb-border, #e3e6f0)"/>
+
+  {# QR sederhana: tiga penanda + beberapa modul #}
+  <g fill="var(--sb-primary-dark, #0b2440)">
+   <rect x="268" y="106" width="26" height="26" rx="3"/>
+   <rect x="274" y="112" width="14" height="14" rx="2" fill="var(--sb-surface, #fff)"/>
+   <rect x="278" y="116" width="6" height="6" fill="var(--sb-primary-dark, #0b2440)"/>
+   <rect x="348" y="106" width="26" height="26" rx="3"/>
+   <rect x="354" y="112" width="14" height="14" rx="2" fill="var(--sb-surface, #fff)"/>
+   <rect x="358" y="116" width="6" height="6" fill="var(--sb-primary-dark, #0b2440)"/>
+   <rect x="268" y="186" width="26" height="26" rx="3"/>
+   <rect x="274" y="192" width="14" height="14" rx="2" fill="var(--sb-surface, #fff)"/>
+   <rect x="278" y="196" width="6" height="6" fill="var(--sb-primary-dark, #0b2440)"/>
+   <rect x="306" y="108" width="8" height="8"/><rect x="320" y="114" width="8" height="8"/>
+   <rect x="334" y="106" width="6" height="6"/><rect x="308" y="130" width="8" height="8"/>
+   <rect x="324" y="128" width="10" height="6"/><rect x="338" y="136" width="8" height="8"/>
+   <rect x="306" y="150" width="14" height="7"/><rect x="330" y="148" width="8" height="8"/>
+   <rect x="344" y="158" width="8" height="6"/><rect x="306" y="170" width="8" height="8"/>
+   <rect x="322" y="168" width="12" height="6"/><rect x="340" y="174" width="10" height="8"/>
+   <rect x="306" y="190" width="6" height="8"/><rect x="320" y="188" width="8" height="8"/>
+   <rect x="338" y="192" width="8" height="8"/><rect x="306" y="206" width="14" height="6"/>
+   <rect x="328" y="204" width="8" height="8"/>
+  </g>
+  <rect x="266" y="248" width="100" height="22" rx="11" fill="var(--sb-accent-bg, var(--sb-primary, #334155))"/>
+  <rect x="290" y="256" width="52" height="6" rx="3" fill="var(--sb-on-accent, #fff)" opacity=".9"/>
+ </g>
+
+ {# lencana centang #}
+ <g>
+  <circle cx="270" cy="58" r="26" fill="var(--sb-accent-bg, var(--sb-primary, #334155))"/>
+  <path d="M259 58 l7 7 l14 -15" fill="none" stroke="var(--sb-on-accent, #fff)" stroke-width="5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+ </svg>
+</div>
+{%- endmacro %}
+
+{# ---------- Ilustrasi manusia beranimasi (napas, lambaian, kedip) ---------- #}
+{% macro orang_animasi(label='Ilustrasi peserta sedang melambaikan tangan') -%}
+<div class="vektor-orang">
+ <svg viewBox="0 0 520 360" role="img" aria-label="{{ label }}">
+ <circle cx="260" cy="160" r="128" fill="var(--sb-tint, #f2f5ff)"/>
+ <circle cx="260" cy="160" r="128" fill="none" stroke="var(--sb-primary, #4e73df)" stroke-opacity=".18" stroke-width="2"/>
+ <ellipse class="orang-bayang" cx="260" cy="322" rx="172" ry="13" fill="var(--sb-border, #e3e6f0)"/>
+
+ {# kartu-kartu mengambang #}
+ <g class="orang-kartu">
+ <rect x="48" y="66" width="112" height="62" rx="14" fill="var(--sb-surface, #fff)" stroke="var(--sb-border, #e3e6f0)" stroke-width="2"/>
+ <circle cx="72" cy="90" r="9" fill="var(--sb-primary, #4e73df)"/>
+ <rect x="90" y="84" width="52" height="7" rx="3.5" fill="var(--sb-border, #e3e6f0)"/>
+ <rect x="66" y="108" width="76" height="6" rx="3" fill="var(--sb-tint, #f2f5ff)"/>
+ </g>
+ <g class="orang-kartu dua">
+ <rect x="362" y="52" width="112" height="62" rx="14" fill="var(--sb-surface, #fff)" stroke="var(--sb-border, #e3e6f0)" stroke-width="2"/>
+ <circle cx="386" cy="76" r="9" fill="var(--sb-accent, #f6c23e)"/>
+ <rect x="404" y="70" width="52" height="7" rx="3.5" fill="var(--sb-border, #e3e6f0)"/>
+ <rect x="380" y="94" width="76" height="6" rx="3" fill="var(--sb-tint, #f2f5ff)"/>
+ </g>
+
+ {# meja & laptop #}
+ <rect x="120" y="258" width="280" height="14" rx="7" fill="var(--sb-primary-dark, #224abe)"/>
+ <rect x="140" y="272" width="12" height="34" rx="4" fill="var(--sb-primary-dark, #224abe)"/>
+ <rect x="368" y="272" width="12" height="34" rx="4" fill="var(--sb-primary-dark, #224abe)"/>
+ <path d="M212 246 h96 l14 -42 h-124 z" fill="var(--sb-primary, #4e73df)"/>
+ <rect x="206" y="200" width="108" height="8" rx="4" fill="var(--sb-primary-dark, #224abe)"/>
+ <rect x="232" y="224" width="56" height="4" rx="2" fill="var(--sb-surface, #fff)" opacity=".7"/>
+
+ {# lengan kiri bertumpu di meja #}
+ <path d="M212 186 q-26 30 -18 66" fill="none" stroke="var(--sb-primary-dark, #224abe)" stroke-width="18" stroke-linecap="round"/>
+ <circle cx="194" cy="252" r="10" fill="#e8b48f"/>
+
+ {# badan #}
+ <g class="orang-tubuh">
+ <path d="M206 256 v-52 q0 -46 54 -46 t54 46 v52 z" fill="var(--sb-primary, #4e73df)"/>
+ <path d="M240 160 h40 v22 q-20 12 -40 0 z" fill="var(--sb-primary-dark, #224abe)"/>
+ <rect x="248" y="144" width="24" height="24" rx="10" fill="#e8b48f"/>
+
+ {# kepala #}
+ <g class="orang-kepala">
+ <circle cx="260" cy="112" r="40" fill="#e8b48f"/>
+ <path d="M222 108 q2 -44 38 -44 t38 44 q-12 -18 -38 -18 t-38 18 z" fill="#273345"/>
+ <path d="M243 112 q4 -5 8 0 M269 112 q4 -5 8 0" fill="none" stroke="#273345" stroke-width="3" stroke-linecap="round"/>
+ <g class="orang-mata">
+ <circle cx="247" cy="113" r="2.8" fill="#273345"/>
+ <circle cx="273" cy="113" r="2.8" fill="#273345"/>
+ </g>
+ <path d="M250 129 q10 8 20 0" fill="none" stroke="#b4633f" stroke-width="3" stroke-linecap="round"/>
+ </g>
+ </g>
+
+ {# lengan kanan melambaikan tangan #}
+ <g class="orang-lengan">
+ <path d="M308 180 q34 -16 52 -48" fill="none" stroke="var(--sb-primary, #4e73df)" stroke-width="18" stroke-linecap="round"/>
+ <circle cx="362" cy="128" r="11" fill="#e8b48f"/>
+ </g>
+
+ {# lencana centang #}
+ <g class="orang-centang">
+ <circle cx="340" cy="196" r="19" fill="var(--sb-accent, #f6c23e)"/>
+ <path d="M331 196 l6 6 l12 -13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+ </svg>
+</div>
+{%- endmacro %}
+
+{# ---------- Ilustrasi tim dua orang dengan panel grafik (gaya dashboard) ---------- #}
+{% macro tim_animasi(label='Ilustrasi dua orang sedang membahas grafik kegiatan') -%}
+<div class="vektor-tim">
+ <svg viewBox="0 0 620 360" role="img" aria-label="{{ label }}">
+ {# jendela dashboard kecil #}
+ <g class="tim-kartu">
+ <rect x="208" y="10" width="216" height="62" rx="9" fill="#263040"/>
+ <circle cx="226" cy="29" r="4" fill="#e74a3b"/><circle cx="240" cy="29" r="4" fill="#f6c23e"/><circle cx="254" cy="29" r="4" fill="#1cc88a"/>
+ <rect x="268" y="21" width="70" height="9" rx="4.5" fill="rgba(255,255,255,.25)"/>
+ <rect x="224" y="46" width="46" height="6" rx="3" fill="rgba(255,255,255,.18)"/>
+ <rect x="306" y="42" width="100" height="17" rx="8.5" fill="var(--sb-kartu-1, #4e73df)"/>
+ <circle cx="318" cy="50.5" r="5" fill="#fff" opacity=".9"/>
+ <rect x="330" y="48" width="62" height="5" rx="2.5" fill="#fff" opacity=".65"/>
+ </g>
+
+ {# kartu daftar kiri #}
+ <g class="tim-kartu dua">
+ <rect x="26" y="104" width="138" height="82" rx="11" fill="var(--sb-surface, #fff)" stroke="var(--sb-border, #e3e6f0)" stroke-width="2"/>
+ <circle cx="52" cy="132" r="11" fill="var(--sb-kartu-1, #4e73df)"/>
+ <rect x="72" y="127" width="68" height="7" rx="3.5" fill="var(--sb-border, #e3e6f0)"/>
+ <rect x="72" y="139" width="48" height="5" rx="2.5" fill="var(--sb-tint, #f2f5ff)"/>
+ <circle cx="52" cy="164" r="11" fill="var(--sb-kartu-3, #1cc88a)"/>
+ <rect x="72" y="159" width="76" height="7" rx="3.5" fill="var(--sb-border, #e3e6f0)"/>
+ <rect x="72" y="171" width="40" height="5" rx="2.5" fill="var(--sb-tint, #f2f5ff)"/>
+ </g>
+
+ {# kartu centang #}
+ <g class="tim-kartu tiga">
+ <rect x="34" y="206" width="112" height="46" rx="10" fill="var(--sb-surface, #fff)" stroke="var(--sb-border, #e3e6f0)" stroke-width="2"/>
+ <circle cx="58" cy="229" r="11" fill="var(--sb-kartu-3, #1cc88a)"/>
+ <path d="M53 229 l4 4 l7 -8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+ <rect x="78" y="224" width="52" height="6" rx="3" fill="var(--sb-border, #e3e6f0)"/>
+ <rect x="78" y="236" width="34" height="5" rx="2.5" fill="var(--sb-tint, #f2f5ff)"/>
+ </g>
+
+ {# kartu grafik batang kanan #}
+ <g class="tim-kartu dua">
+ <rect x="474" y="92" width="122" height="120" rx="11" fill="var(--sb-surface, #fff)" stroke="var(--sb-border, #e3e6f0)" stroke-width="2"/>
+ <rect x="490" y="110" width="52" height="6" rx="3" fill="var(--sb-border, #e3e6f0)"/>
+ <g fill="var(--sb-kartu-1, #4e73df)">
+ <rect class="tim-batang" x="490" y="150" width="12" height="42" rx="3"/>
+ <rect class="tim-batang" x="510" y="130" width="12" height="62" rx="3"/>
+ <rect class="tim-batang" x="530" y="140" width="12" height="52" rx="3"/>
+ <rect class="tim-batang" x="550" y="118" width="12" height="74" rx="3"/>
+ <rect class="tim-batang" x="570" y="134" width="12" height="58" rx="3"/>
+ </g>
+ <line x1="484" y1="194" x2="586" y2="194" stroke="var(--sb-border, #e3e6f0)" stroke-width="2"/>
+ </g>
+
+ {# kartu grafik garis tengah #}
+ <g class="tim-kartu">
+ <rect x="198" y="196" width="210" height="118" rx="11" fill="var(--sb-surface, #fff)" stroke="var(--sb-border, #e3e6f0)" stroke-width="2"/>
+ <rect x="214" y="212" width="58" height="6" rx="3" fill="var(--sb-border, #e3e6f0)"/>
+ <g stroke="var(--sb-tint, #f2f5ff)" stroke-width="2">
+ <line x1="214" y1="236" x2="392" y2="236"/><line x1="214" y1="262" x2="392" y2="262"/>
+ <line x1="214" y1="288" x2="392" y2="288"/>
+ </g>
+ <polyline class="tim-garis-grafik" points="216,282 246,268 274,276 302,244 330,254 358,226 390,238"
+ fill="none" stroke="var(--sb-kartu-1, #4e73df)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle cx="216" cy="282" r="5" fill="var(--sb-surface, #fff)" stroke="var(--sb-kartu-1, #4e73df)" stroke-width="3"/>
+ </g>
+
+ {# kartu diagram lingkaran #}
+ <g class="tim-kartu tiga">
+ <rect x="36" y="270" width="122" height="70" rx="11" fill="var(--sb-surface, #fff)" stroke="var(--sb-border, #e3e6f0)" stroke-width="2"/>
+ <circle cx="72" cy="305" r="20" fill="var(--sb-tint, #f2f5ff)"/>
+ <path d="M72 285 a20 20 0 0 1 17 30 z" fill="var(--sb-kartu-1, #4e73df)"/>
+ <path d="M89 315 a20 20 0 0 1 -34 1 z" fill="var(--sb-kartu-3, #1cc88a)"/>
+ <rect x="104" y="293" width="38" height="6" rx="3" fill="var(--sb-border, #e3e6f0)"/>
+ <rect x="104" y="306" width="28" height="5" rx="2.5" fill="var(--sb-tint, #f2f5ff)"/>
+ </g>
+
+ {# gelembung percakapan #}
+ <g class="tim-gelembung">
+ <circle cx="556" cy="48" r="22" fill="none" stroke="var(--sb-border, #e3e6f0)" stroke-width="2"/>
+ <path d="M540 66 l-12 12" stroke="var(--sb-border, #e3e6f0)" stroke-width="2" stroke-linecap="round"/>
+ <path d="M546 48 l7 7 l13 -14" fill="none" stroke="var(--sb-kartu-4, #36b9cc)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ </g>
+
+ {# garis lantai & tanaman kecil #}
+ <line x1="24" y1="334" x2="596" y2="334" stroke="var(--sb-border, #e3e6f0)" stroke-width="2"/>
+ <path d="M52 334 q-2 -26 0 -38" stroke="var(--sb-kartu-3, #1cc88a)" stroke-width="3" fill="none"/>
+ <ellipse cx="40" cy="300" rx="9" ry="5" fill="var(--sb-kartu-3, #1cc88a)" transform="rotate(-25 40 300)"/>
+ <ellipse cx="64" cy="306" rx="9" ry="5" fill="var(--sb-kartu-3, #1cc88a)" transform="rotate(20 64 306)"/>
+ <ellipse cx="44" cy="316" rx="9" ry="5" fill="var(--sb-kartu-3, #1cc88a)" transform="rotate(-50 44 316)"/>
+
+ {# ---- Wanita: menunjuk ke panel atas ---- #}
+ <g>
+ <path d="M262 332 l6 -56 M296 332 l-4 -56" stroke="#263040" stroke-width="12" stroke-linecap="round"/>
+ <path d="M250 278 q4 -52 30 -52 t30 52 l4 46 h-68 z" fill="#334155"/>
+ <path d="M252 244 q30 16 56 0" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/>
+ <g class="tim-tangan">
+ <path d="M304 238 q36 -24 62 -64" fill="none" stroke="#334155" stroke-width="14" stroke-linecap="round"/>
+ <circle cx="368" cy="170" r="7" fill="#e8b48f"/>
+ </g>
+ <path d="M250 240 q-16 22 -10 46" fill="none" stroke="#334155" stroke-width="13" stroke-linecap="round"/>
+ <rect x="272" y="210" width="18" height="18" rx="8" fill="#e8b48f"/>
+ <g class="tim-kepala">
+ <circle cx="281" cy="190" r="23" fill="#e8b48f"/>
+ <path d="M258 190 q0 -30 23 -30 t23 30 q-8 -14 -23 -14 t-23 14 z" fill="#1f2937"/>
+ <path d="M258 188 q-4 30 6 42 l4 -30 z" fill="#1f2937"/>
+ <circle cx="274" cy="192" r="2.2" fill="#1f2937"/><circle cx="288" cy="192" r="2.2" fill="#1f2937"/>
+ <path d="M276 203 q6 4 11 0" fill="none" stroke="#b4633f" stroke-width="2" stroke-linecap="round"/>
+ </g>
+ </g>
+
+ {# ---- Pria: kaos bergaris, memegang grafik ---- #}
+ <g>
+ <path d="M422 332 l6 -54 M456 332 l-4 -54" stroke="#263040" stroke-width="13" stroke-linecap="round"/>
+ <path d="M414 278 q4 -48 28 -48 t28 48 l4 40 h-64 z" fill="var(--sb-kartu-1, #4e73df)"/>
+ <g stroke="rgba(255,255,255,.35)" stroke-width="3">
+ <path d="M416 252 q26 12 52 0"/><path d="M416 264 q26 12 52 0"/><path d="M416 276 q26 12 52 0"/>
+ </g>
+ <rect x="432" y="210" width="18" height="18" rx="8" fill="#e8b48f"/>
+ <g class="tim-tangan dua">
+ <path d="M472 242 q26 -14 38 -40" fill="none" stroke="var(--sb-kartu-1, #4e73df)" stroke-width="13" stroke-linecap="round"/>
+ <circle cx="512" cy="200" r="7" fill="#e8b48f"/>
+ </g>
+ <path d="M414 242 q-16 20 -12 42" fill="none" stroke="var(--sb-kartu-1, #4e73df)" stroke-width="12" stroke-linecap="round"/>
+ <g class="tim-kepala">
+ <circle cx="441" cy="190" r="23" fill="#e8b48f"/>
+ <path d="M418 188 q2 -28 23 -28 t23 28 q-10 -12 -23 -12 t-23 12 z" fill="#263040"/>
+ <circle cx="434" cy="192" r="2.2" fill="#263040"/><circle cx="448" cy="192" r="2.2" fill="#263040"/>
+ <path d="M434 203 q7 5 13 0" fill="none" stroke="#b4633f" stroke-width="2" stroke-linecap="round"/>
+ </g>
+ </g>
+ </svg>
+</div>
+{%- endmacro %}

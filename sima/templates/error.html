@@ -1,0 +1,9 @@
+{% extends "base.html" if current_user.is_authenticated else "auth/_layout.html" %}
+{% block title %}{{ kode }}{% endblock %}
+{% block content %}
+<div class="text-center py-4">
+ <div class="error mx-auto" data-text="{{ kode }}">{{ kode }}</div>
+ <p class="lead text-gray-800 mb-4">{{ pesan }}</p>
+ <a href="{{ url_for('main.dashboard') }}">&larr; Kembali ke Dashboard</a>
+</div>
+{% endblock %}

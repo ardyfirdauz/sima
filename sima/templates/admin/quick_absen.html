@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+{% from "_vektor.html" import quick_absen %}
+{% block title %}Quick Absen{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.kegiatan_list') }}" class="small">&larr; Kelola Kegiatan</a>
+<div class="dash-kepala mt-2">
+ <div>
+  <div class="dash-label">Quick Absen</div>
+  <h1>Buat halaman absensi</h1>
+  <p>Lima pertanyaan singkat. Kegiatan tersimpan di daftar kegiatan, lengkap dengan kode dan QR absensi.</p>
+ </div>
+</div>
+
+<div class="row">
+ <div class="col-lg-7">
+<form method="post" id="formQuick" class="quick-wizard">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+ <div class="quick-langkah" id="quickLangkah">
+  <span class="active">1</span><span>2</span><span>3</span><span>4</span><span>5</span>
+ </div>
+
+ <div class="card quick-kartu" data-langkah="1">
+  <div class="card-body">
+   <div class="section-label">Pertanyaan 1 dari 5</div>
+   <h2 class="h5 mb-3">Apa nama kegiatannya?</h2>
+   <input name="judul" class="form-control form-control-lg" required maxlength="200"
+          placeholder="mis. Rapat Koordinasi Bulanan" value="{{ f.get('judul','') if f else '' }}">
+   <small class="text-muted">Judul ini tampil di halaman absensi dan sertifikat.</small>
+  </div>
+ </div>
+
+ <div class="card quick-kartu" data-langkah="2" hidden>
+  <div class="card-body">
+   <div class="section-label">Pertanyaan 2 dari 5</div>
+   <h2 class="h5 mb-3">Jenis dan pelaksanaannya?</h2>
+   <div class="form-row">
+    <div class="form-group col-md-6"><label>Kategori</label>
+     <select name="kategori" class="custom-select">
+     {% for key, i in KATEGORI.items() %}<option value="{{ key }}" {{ 'selected' if (f.get('kategori','rapat') if f else 'rapat') == key }}>{{ i.label }}</option>{% endfor %}
+     </select>
+    </div>
+    <div class="form-group col-md-6"><label>Mode</label>
+     <select name="mode" class="custom-select">
+     {% for key, label in [('offline','Luring'), ('online','Daring'), ('hybrid','Hybrid')] %}
+     <option value="{{ key }}" {{ 'selected' if (f.get('mode','offline') if f else 'offline') == key }}>{{ label }}</option>{% endfor %}
+     </select>
+    </div>
+   </div>
+  </div>
+ </div>
+
+ <div class="card quick-kartu" data-langkah="3" hidden>
+  <div class="card-body">
+   <div class="section-label">Pertanyaan 3 dari 5</div>
+   <h2 class="h5 mb-3">Kapan kegiatannya?</h2>
+   <div class="form-row">
+    <div class="form-group col-md-6"><label>Mulai</label>
+     <input type="datetime-local" name="mulai" id="quickMulai" class="form-control" required></div>
+    <div class="form-group col-md-6"><label>Selesai</label>
+     <input type="datetime-local" name="selesai" id="quickSelesai" class="form-control" required></div>
+   </div>
+   <small class="text-muted">Absensi otomatis dibuka 30 menit sebelum mulai.</small>
+  </div>
+ </div>
+
+ <div class="card quick-kartu" data-langkah="4" hidden>
+  <div class="card-body">
+   <div class="section-label">Pertanyaan 4 dari 5</div>
+   <h2 class="h5 mb-3">Di mana kegiatannya?</h2>
+   <input name="tempat" class="form-control" maxlength="150" placeholder="Ruang rapat / Zoom Meeting"
+          value="{{ f.get('tempat','') if f else '' }}">
+   <div class="form-group mt-3 mb-0"><label>Catatan singkat (opsional)</label>
+    <textarea name="deskripsi" rows="2" class="form-control">{{ f.get('deskripsi','') if f else '' }}</textarea>
+   </div>
+  </div>
+ </div>
+
+ <div class="card quick-kartu" data-langkah="5" hidden>
+  <div class="card-body">
+   <div class="section-label">Pertanyaan 5 dari 5</div>
+   <h2 class="h5 mb-3">Kode absensi dan publikasi</h2>
+   <div class="form-group"><label>Kode dari panitia</label>
+    <input name="kode" id="quickKode" class="form-control text-uppercase" maxlength="10" required
+           style="letter-spacing:.2em;font-weight:600" value="{{ f.get('kode','') if f else '' }}">
+    <small class="text-muted">Kode ini yang diketik peserta. QR otomatis memuat kode ini.</small>
+   </div>
+   <div class="custom-control custom-switch">
+    <input type="checkbox" class="custom-control-input" id="quickPublik" name="tampil_publik" value="1" checked>
+    <label class="custom-control-label" for="quickPublik">Tampilkan di halaman publik</label>
+   </div>
+   <div class="quick-ringkas mt-3" id="quickRingkas"></div>
+  </div>
+ </div>
+
+ <div class="d-flex justify-content-between mt-3">
+  <button type="button" class="btn btn-light border" id="quickKembali" hidden>Kembali</button>
+  <button type="button" class="btn btn-primary" id="quickLanjut">Lanjut</button>
+  <button type="submit" class="btn btn-primary" id="quickSelesaiBtn" hidden><i class="fas fa-check mr-1"></i> Buat halaman absensi</button>
+ </div>
+</form>
+ </div>
+ <div class="col-lg-5 d-none d-lg-flex align-items-center justify-content-center">
+  {{ quick_absen() }}
+ </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+ var kartu = [].slice.call(document.querySelectorAll('.quick-kartu'));
+ var titik = [].slice.call(document.querySelectorAll('#quickLangkah span'));
+ var lanjut = document.getElementById('quickLanjut');
+ var kembali = document.getElementById('quickKembali');
+ var selesai = document.getElementById('quickSelesaiBtn');
+ var form = document.getElementById('formQuick');
+ var posisi = 0;
+
+ function tampil() {
+  kartu.forEach(function (el, i) { el.hidden = i !== posisi; });
+  titik.forEach(function (el, i) { el.className = i === posisi ? 'active' : (i < posisi ? 'selesai' : ''); });
+  kembali.hidden = posisi === 0;
+  lanjut.hidden = posisi === kartu.length - 1;
+  selesai.hidden = posisi !== kartu.length - 1;
+  if (posisi === kartu.length - 1) {
+   var judul = form.elements['judul'].value.trim() || '-';
+   var tempat = form.elements['tempat'].value.trim() || '-';
+   document.getElementById('quickRingkas').innerHTML =
+    '<b>' + judul.replace(/</g, '&lt;') + '</b><br><span class="small text-muted">' + tempat.replace(/</g, '&lt;') + '</span>';
+  }
+ }
+ lanjut.addEventListener('click', function () {
+  var grup = kartu[posisi];
+  var kolom = [].slice.call(grup.querySelectorAll('input,select,textarea'));
+  var oke = kolom.every(function (el) { return el.checkValidity(); });
+  if (!oke) { kolom.forEach(function (el) { if (!el.checkValidity()) el.reportValidity(); }); return; }
+  if (posisi < kartu.length - 1) { posisi++; tampil(); }
+ });
+ kembali.addEventListener('click', function () { if (posisi > 0) { posisi--; tampil(); } });
+
+ var d = new Date(), d2 = new Date(d.getTime() + 2 * 3600 * 1000);
+ function lokal(x) { return new Date(x.getTime() - x.getTimezoneOffset() * 60000).toISOString().slice(0, 16); }
+ document.getElementById('quickMulai').value = lokal(d);
+ document.getElementById('quickSelesai').value = lokal(d2);
+ if (!document.getElementById('quickKode').value) {
+  document.getElementById('quickKode').value =
+   ('ABS' + Math.random().toString(36).slice(2, 5).toUpperCase()).slice(0, 10);
+ }
+ tampil();
+})();
+</script>
+{% endblock %}

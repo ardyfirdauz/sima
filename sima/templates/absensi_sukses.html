@@ -1,0 +1,25 @@
+{% extends "absensi_base.html" %}
+{% block title %}Absensi Tercatat{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+ <div class="col-lg-6">
+ <div class="card shadow text-center"><div class="card-body p-5">
+ <div class="small font-weight-bold text-success mb-2">Langkah 1 dari 3 selesai</div>
+ <i class="fas fa-check-circle fa-4x text-success mb-3"></i>
+ <h1 class="h4 font-weight-bold text-gray-800">{{ 'Anda sudah tercatat hadir' if sudah else 'Absensi berhasil' }}</h1>
+ <p class="text-gray-700 mb-1"><b>{{ u.nama }}</b></p>
+ {% if u.instansi %}<p class="small text-gray-600 mb-1">{{ u.instansi }}{% if u.jabatan %} · {{ u.jabatan }}{% endif %}</p>{% endif %}
+ <p class="small text-gray-600">{{ k.judul }}<br>Hadir pukul {{ p.waktu_hadir|jam }} WIB, {{ p.waktu_hadir|tgl }}</p>
+ <hr>
+ <p class="small text-gray-700 mb-3"><i class="fas fa-certificate text-warning"></i> Sertifikat terbit otomatis setelah kegiatan selesai.
+ Langkah 2: {% if u.aktif %}masuk dengan akun Anda.{% else %}aktifkan akun dengan email <b>{{ u.email }}</b> dan NIP/ID atau No. HP yang sama.{% endif %}</p>
+ {% if u.aktif %}
+ <a href="{{ url_for('auth.login', next=url_for('main.sertifikat_saya')) }}" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Lanjut: Masuk &amp; Unduh Sertifikat</a>
+ {% else %}
+ <a href="{{ url_for('auth.aktivasi', email=u.email) }}" class="btn btn-primary"><i class="fas fa-user-shield"></i> Langkah 2: Aktivasi Akun</a>
+ {% endif %}
+ <a href="{{ url_for('main.landing') }}" class="btn btn-light border">Kembali ke agenda</a>
+ </div></div>
+ </div>
+</div>
+{% endblock %}

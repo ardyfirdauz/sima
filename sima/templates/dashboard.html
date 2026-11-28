@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% from "_macros.html" import baris_agenda, badge_kategori, ikon_mode %}
+{% from "_vektor.html" import kosong %}
+{% from "_kalender.html" import kalender %}
+{% block title %}Dashboard Administrator{% endblock %}
+{% block content %}
+<div class="dash-ruang">
+
+{# ================= Kepala halaman ================= #}
+<div class="dash-kepala">
+ <div>
+ <div class="dash-label">Panel Administrator</div>
+ <h1>Ringkasan kegiatan</h1>
+ <p>{{ now|hari_tgl }} · Kelola kegiatan, presensi, notulen, dan penerbitan sertifikat.</p>
+ </div>
+ <div class="d-flex flex-wrap" style="gap:.5rem">
+ <a href="{{ url_for('admin.kegiatan_form') }}" class="btn btn-primary btn-lg"><i class="fas fa-plus mr-1"></i> Tambah Kegiatan</a>
+ <a href="{{ url_for('notulen.baru') }}" class="btn btn-light border btn-lg"><i class="fas fa-file-signature mr-1"></i> Buat Notulen</a>
+ </div>
+</div>
+
+{# ================= Statistik ringkas ================= #}
+<div class="row">
+ {% set kartu = [
+ ('Sedang berlangsung', stat.berlangsung),
+ ('Agenda mendatang', stat.mendatang),
+ ('Selesai bulan ini', stat.selesai_bulan_ini),
+ ('Sertifikat terbit', stat.total_terbit),
+ ] %}
+ {% for label, nilai in kartu %}
+ <div class="col-xl-3 col-sm-6 mb-3">
+ <div class="card h-100 stat-ringan {{ 'stat-utama' if loop.first else '' }}">
+ <div class="stat-nilai">{{ nilai }}</div>
+ <div class="stat-label">{{ label }}</div>
+ </div>
+ </div>
+ {% endfor %}
+</div>
+
+{# ================= Kalender kegiatan + kehadiran & baru selesai ================= #}
+<div class="row kalender-baris">
+ <div class="col-xl-8 mb-4">
+ <div class="kalender-tengah h-100">
+ {{ kalender('kalender-dashboard', semua=True) }}
+ </div>
+ </div>
+ <div class="col-xl-4 mb-4 d-flex flex-column">
+ <div class="card mb-4">
+ <div class="card-body">
+ <div class="d-flex justify-content-between align-items-baseline mb-2">
+ <span class="font-weight-bold text-gray-800"><i class="fas fa-user-check text-primary mr-1"></i> Kehadiran bulan ini</span>
+ <span class="h4 mb-0 font-weight-bold text-primary">{{ rasio|round(0)|int }}%</span>
+ </div>
+ <div class="progress" style="height:8px"><div class="progress-bar" style="width: {{ rasio|round(0) }}%"></div></div>
+ <div class="small text-muted mt-2">Peserta hadir dibanding terdaftar pada kegiatan bulan ini.</div>
+ </div>
+ </div>
+
+ <div class="card flex-grow-1" id="panel-selesai">
+ <div class="card-header d-flex justify-content-between align-items-center">
+ <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-history mr-1"></i> Baru Selesai</h6>
+ <span class="small text-muted">{{ total_selesai }} kegiatan</span>
+ </div>
+ <div class="list-group list-group-flush">
+ {% for k in terakhir %}{{ baris_agenda(k) }}{% else %}
+ <div class="card-body text-gray-500 small">Belum ada kegiatan selesai.</div>{% endfor %}
+ </div>
+ {% if jml_hal_selesai > 1 %}
+ <div class="card-footer d-flex justify-content-between align-items-center py-2 mt-auto">
+ <a class="btn btn-sm btn-light border {{ 'disabled' if hal_selesai <= 1 }}"
+ href="{{ url_for('main.dashboard', hal_selesai=hal_selesai - 1) }}#panel-selesai" aria-label="Halaman sebelumnya"><i class="fas fa-chevron-left"></i></a>
+ <span class="small text-muted">Halaman {{ hal_selesai }} dari {{ jml_hal_selesai }}</span>
+ <a class="btn btn-sm btn-light border {{ 'disabled' if hal_selesai >= jml_hal_selesai }}"
+ href="{{ url_for('main.dashboard', hal_selesai=hal_selesai + 1) }}#panel-selesai" aria-label="Halaman berikutnya"><i class="fas fa-chevron-right"></i></a>
+ </div>
+ {% endif %}
+ </div>
+ </div>
+</div>
+
+<div class="row">
+ {# ================= Kolom utama ================= #}
+ <div class="col-xl-8 col-lg-7">
+ {% for k in berlangsung %}
+ <div class="card mb-4 kartu-live">
+ <div class="card-body d-flex flex-column flex-md-row align-items-md-center">
+ <div class="flex-grow-1 min-w-0">
+ <div class="mb-1"><span class="badge badge-success"><span class="dot-live"></span> Berlangsung</span> {{ badge_kategori(k) }}</div>
+ <h5 class="font-weight-bold text-gray-800 mb-1">{{ k.judul }}</h5>
+ <div class="small text-gray-600">{{ ikon_mode(k) }} {{ k.mulai|jam }}–{{ k.selesai|jam }} WIB · {{ k.tempat or '-' }}
+ {% if k.ber_jp and k.total_jp %}· <b>{{ k.total_jp }} JP</b>{% endif %}</div>
+ </div>
+ <div class="mt-3 mt-md-0 ml-md-3 text-md-right text-nowrap">
+ {% if k.tautan %}<a href="{{ k.tautan }}" target="_blank" rel="noopener" class="btn btn-outline-danger btn-sm"><i class="fas fa-video"></i> Gabung</a>{% endif %}
+ <a href="{{ url_for('notulen.baru', kegiatan=k.id) }}" class="btn btn-light border btn-sm"><i class="fas fa-microphone"></i> Rekam Notulen</a>
+ <a href="{{ url_for('admin.kegiatan_detail', kid=k.id) }}" class="btn btn-primary btn-sm"><i class="fas fa-users mr-1"></i> Peserta</a>
+ </div>
+ </div>
+ </div>
+ {% endfor %}
+
+ <div class="card mb-4">
+ <div class="card-header d-flex justify-content-between align-items-center">
+ <h6 class="m-0 font-weight-bold text-primary"><i class="far fa-calendar-alt mr-1"></i> Agenda Mendatang</h6>
+ <a href="{{ url_for('main.agenda', tab='mendatang') }}" class="small">Lihat semua &rarr;</a>
+ </div>
+ {% if mendatang %}
+ <div class="list-group list-group-flush">
+ {% for k in mendatang %}{{ baris_agenda(k) }}{% endfor %}
+ </div>
+ {% else %}
+ {{ kosong('Belum ada agenda mendatang', 'Tambahkan kegiatan baru untuk mulai mengelola presensi dan sertifikat.') }}
+ {% endif %}
+ </div>
+
+ <div class="card mb-4">
+ <div class="card-header d-flex justify-content-between align-items-center">
+ <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-list-ul mr-1"></i> Kegiatan Terbaru</h6>
+ <a href="{{ url_for('admin.kegiatan_list') }}" class="small">Kelola &rarr;</a>
+ </div>
+ <div class="table-responsive">
+ <table class="table table-hover mb-0">
+ <thead><tr><th>Kegiatan</th><th>Kategori</th><th>Tanggal</th><th>Status</th></tr></thead>
+ <tbody>
+ {% for k in terbaru %}
+ <tr>
+ <td><a class="font-weight-bold" href="{{ url_for('admin.kegiatan_detail', kid=k.id) }}">{{ k.judul }}</a></td>
+ <td>{{ badge_kategori(k) }}</td>
+ <td class="small text-muted text-nowrap">{{ k.mulai|tgl }}</td>
+ <td>
+ {% if k.status == 'berlangsung' %}<span class="badge badge-success">Berlangsung</span>
+ {% elif k.status == 'mendatang' %}<span class="badge badge-primary">Mendatang</span>
+ {% else %}<span class="badge badge-secondary">Selesai</span>{% endif %}
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="4" class="text-center text-muted py-4">Belum ada kegiatan.</td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ {# ================= Kolom kanan ================= #}
+ <div class="col-xl-4 col-lg-5">
+ <div class="card mb-4">
+ <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-bolt mr-1"></i> Pintasan</h6></div>
+ <div class="card-body">
+ <div class="pintasan-grid">
+ <a href="{{ url_for('admin.kegiatan_form') }}"><i class="fas fa-plus-circle"></i> Tambah kegiatan</a>
+ <a href="{{ url_for('notulen.daftar') }}"><i class="fas fa-file-signature"></i> Notulen rapat</a>
+ <a href="{{ url_for('admin.template_list') }}"><i class="fas fa-palette"></i> Desain sertifikat</a>
+ <a href="{{ url_for('admin.massal_list') }}"><i class="fas fa-layer-group"></i> Sertifikat massal</a>
+ <a href="{{ url_for('admin.surat_list') }}"><i class="fas fa-envelope-open-text"></i> Surat pengantar</a>
+ {% if current_user.is_admin %}<a href="{{ url_for('admin.pengaturan_aplikasi') }}"><i class="fas fa-cog"></i> Pengaturan</a>{% endif %}
+ </div>
+ </div>
+ </div>
+ </div>
+</div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/kalender.js') }}"></script>
+{% endblock %}

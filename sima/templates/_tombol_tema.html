@@ -1,0 +1,5 @@
+{% macro tombol_tema(kelas='') -%}
+<button type="button" class="tombol-tema {{ kelas }}" data-ganti-tema aria-pressed="false" title="Ganti mode terang/gelap" aria-label="Ganti mode terang/gelap">
+ <i class="fas fa-moon ikon-terang" aria-hidden="true"></i><i class="fas fa-sun ikon-gelap" aria-hidden="true"></i>
+</button>
+{%- endmacro %}

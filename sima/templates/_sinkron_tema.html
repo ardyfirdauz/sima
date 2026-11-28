@@ -1,0 +1,13 @@
+{# Sinkronkan tema antar-tab: tab yang sedang dibuka ikut berubah setelah
+ administrator menyimpan mode/warna baru di Pengaturan → Aplikasi. #}
+<script>
+(function () {
+ try {
+ window.addEventListener('storage', function (e) {
+ if (e.key === 'sima.tema' && e.newValue && e.newValue !== e.oldValue) {
+ window.location.reload();
+ }
+ });
+ } catch (err) {}
+})();
+</script>

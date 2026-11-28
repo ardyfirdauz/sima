@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Notulen Rapat{% endblock %}
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+ <div>
+ <h1 class="h3 mb-1 text-gray-800">Notulen Rapat</h1>
+ <div class="small text-gray-600">Format notulen baku · rekaman diubah menjadi teks lalu dirapikan ke bahasa Indonesia resmi.</div>
+ </div>
+ <div class="mt-2 mt-sm-0 d-flex flex-wrap" style="gap:.5rem">
+ <a href="{{ url_for('notulen.petunjuk') }}" class="btn btn-light border"><i class="fas fa-question-circle mr-1"></i> Petunjuk</a>
+ <a href="{{ url_for('notulen.baru') }}" class="btn btn-primary"><i class="fas fa-microphone mr-1"></i> Notulen Baru</a>
+ </div>
+</div>
+
+<div class="card mb-4">
+ <div class="card-header d-flex flex-wrap justify-content-between align-items-center">
+ <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-file-signature mr-1"></i> Daftar Notulen</h6>
+ <form class="form-inline" method="get">
+ <input type="search" name="q" value="{{ q }}" class="form-control form-control-sm mr-2" placeholder="Cari judul rapat…">
+ <button class="btn btn-sm btn-light border"><i class="fas fa-search"></i></button>
+ </form>
+ </div>
+ <div class="table-responsive">
+ <table class="table table-hover mb-0">
+ <thead><tr><th>Rapat</th><th>Tanggal</th><th>Notulis</th><th class="text-right">Aksi</th></tr></thead>
+ <tbody>
+ {% for n in daftar %}
+ <tr>
+ <td><a class="font-weight-bold" href="{{ url_for('notulen.form', nid=n.id) }}">{{ n.judul }}</a>
+ <div class="small text-muted">{{ n.tempat or '' }}{% if n.audio %} · <i class="fas fa-volume-up"></i> rekaman{% endif %}</div></td>
+ <td class="small text-nowrap">{{ n.waktu|hari_tgl }}<br>{{ n.waktu|jam }} WIB</td>
+ <td class="small">{{ n.notulis or '-' }}</td>
+ <td class="text-right text-nowrap">
+ <a href="{{ url_for('notulen.cetak', nid=n.id) }}" target="_blank" class="btn btn-sm btn-light border" title="Cetak"><i class="fas fa-print"></i></a>
+ <a href="{{ url_for('notulen.unduh_docx', nid=n.id) }}" class="btn btn-sm btn-light border" title="Unduh DOCX"><i class="fas fa-file-word"></i></a>
+ <a href="{{ url_for('notulen.form', nid=n.id) }}" class="btn btn-sm btn-primary">Buka</a>
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="4" class="text-center text-muted py-5">
+ Belum ada notulen. <a href="{{ url_for('notulen.baru') }}">Buat notulen pertama</a> atau baca <a href="{{ url_for('notulen.petunjuk') }}">petunjuk penggunaan</a>.
+ </td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+</div>
+{% endblock %}

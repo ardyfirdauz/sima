@@ -1,0 +1,65 @@
+{% extends "auth/_layout.html" %}
+{% from "auth/_tombol_google.html" import tombol_google with context %}
+{% block content %}
+<div class="text-center mb-4">
+ 
+ <h1 class="h4 text-gray-900 mb-1">Masuk</h1>
+ <p class="small text-gray-600 mb-0">Masuk untuk melihat agenda, presensi, dan mengunduh sertifikat.</p>
+</div>
+
+{{ tombol_google() }}
+<form method="post" class="user">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <div class="form-group">
+ <input type="text" name="email" class="form-control form-control-user" placeholder="Email atau NIP"
+ value="{{ request.form.get('email', '') }}" required autofocus autocomplete="username">
+ </div>
+ <div class="form-group">
+ <div class="input-group input-group-user">
+ <input type="password" name="password" id="sandi" class="form-control form-control-user" placeholder="Kata sandi" required autocomplete="current-password">
+ <div class="input-group-append">
+ <button type="button" class="btn btn-outline-secondary" id="lihatSandi" title="Tampilkan kata sandi"><i class="fas fa-eye"></i></button>
+ </div>
+ </div>
+ </div>
+ {% if tantangan %}
+ <div class="form-group">
+ <label class="small font-weight-bold text-gray-800">Verifikasi keamanan</label>
+ <input name="jawaban" class="form-control form-control-user" placeholder="Isi hasil penjumlahan" required inputmode="numeric">
+ <small class="text-muted d-block mt-1">Hitung: <b>{{ tantangan }}</b> — diperlukan setelah beberapa kali gagal.</small>
+ </div>
+ {% endif %}
+ <div class="form-group">
+ <div class="custom-control custom-checkbox small">
+ <input type="checkbox" class="custom-control-input" id="ingat" name="ingat" value="1">
+ <label class="custom-control-label" for="ingat">Ingat saya di perangkat ini</label>
+ </div>
+ </div>
+ <button class="btn btn-primary btn-user btn-block"><i class="fas fa-sign-in-alt mr-1"></i> Masuk</button>
+ {# Honeypot: disembunyikan dari manusia, dipakai untuk menangkap bot. #}
+ <input type="text" name="website" class="d-none" tabindex="-1" autocomplete="off" aria-hidden="true">
+</form>
+
+<hr>
+<div class="text-center small">
+ <a href="{{ url_for('auth.aktivasi') }}">Sudah absen tanpa login? <b>Aktivasi akun</b></a><br>
+ <a href="{{ url_for('auth.register') }}">Belum punya akun? Daftar sebagai peserta</a><br>
+ <a href="{{ url_for('main.landing') }}">&larr; Agenda kegiatan</a>
+</div>
+<p class="text-center text-muted small mt-3 mb-0"><i class="fas fa-lock"></i> Kata sandi Anda dienkripsi. Percobaan masuk dibatasi demi keamanan akun.</p>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+ var tombol = document.getElementById('lihatSandi');
+ var sandi = document.getElementById('sandi');
+ if (!tombol || !sandi) return;
+ tombol.addEventListener('click', function () {
+ var tampil = sandi.type === 'password';
+ sandi.type = tampil ? 'text' : 'password';
+ tombol.innerHTML = tampil ? '<i class="fas fa-eye-slash"></i>' : '<i class="fas fa-eye"></i>';
+ });
+})();
+</script>
+{% endblock %}

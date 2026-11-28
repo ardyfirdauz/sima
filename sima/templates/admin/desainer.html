@@ -1,0 +1,218 @@
+{% extends "base.html" %}
+{% block title %}Desainer · {{ t.nama }}{% endblock %}
+{% block head %}
+<link href="{{ url_for('static', filename='css/desainer.css') }}" rel="stylesheet">
+{% endblock %}
+{% block content %}
+{# ---------- Bar atas ---------- #}
+<div class="d-flex flex-wrap align-items-center mb-3 bar-atas">
+ <a href="{{ url_for('admin.template_list') }}" class="btn btn-light btn-sm border mr-2" title="Kembali"><i class="fas fa-arrow-left"></i></a>
+ <input id="namaDesain" class="form-control form-control-sm mr-2" style="max-width:280px" value="{{ t.nama }}" aria-label="Nama desain">
+ <span class="badge badge-light border mr-auto">{{ 'Lanskap' if t.orientasi == 'landscape' else 'Potret' }} · A4</span>
+
+ <div class="btn-group btn-group-sm mr-2 mt-2 mt-md-0">
+ <button class="btn btn-light border" id="btnUndo" title="Batal (Ctrl+Z)"><i class="fas fa-undo"></i></button>
+ <button class="btn btn-light border" id="btnRedo" title="Ulangi (Ctrl+Y)"><i class="fas fa-redo"></i></button>
+ </div>
+ <div class="btn-group btn-group-sm mr-2 mt-2 mt-md-0">
+ <button class="btn btn-light border" id="btnZoomOut" title="Perkecil"><i class="fas fa-search-minus"></i></button>
+ <span class="btn btn-light border disabled" id="labelZoom">100%</span>
+ <button class="btn btn-light border" id="btnZoomIn" title="Perbesar"><i class="fas fa-search-plus"></i></button>
+ <button class="btn btn-light border" id="btnZoomFit" title="Pas layar"><i class="fas fa-expand"></i></button>
+ </div>
+ <button class="btn btn-sm btn-outline-info mr-2 mt-2 mt-md-0" id="btnPratinjau" data-toggle="button" title="Tampilkan contoh data peserta"><i class="fas fa-eye"></i> Data contoh</button>
+ <button class="btn btn-sm btn-primary mt-2 mt-md-0" id="btnSimpan"><i class="fas fa-save"></i> Simpan</button>
+</div>
+
+<div class="desainer">
+ {# ---------- Panel kiri ---------- #}
+ <div class="panel-kiri card shadow-sm">
+ <div class="tab-ikon">
+ <button class="active" data-tab="template"><i class="fas fa-th-large"></i><span>Template</span></button>
+ <button data-tab="teks"><i class="fas fa-font"></i><span>Teks</span></button>
+ <button data-tab="elemen"><i class="fas fa-shapes"></i><span>Elemen</span></button>
+ <button data-tab="unggah"><i class="fas fa-cloud-upload-alt"></i><span>Unggah</span></button>
+ <button data-tab="latar"><i class="fas fa-fill-drip"></i><span>Latar</span></button>
+ </div>
+ <div class="isi-tab">
+ <section data-isi="template">
+ <h6 class="judul-panel">Template Siap Pakai</h6>
+ <p class="small text-muted">Pilih gaya, lalu sesuaikan sesuka Anda.</p>
+ <div class="grid-preset">
+ <button class="preset" data-preset="umum"><span class="pv pv-umum"></span>Instansi Anda</button>
+ <button class="preset" data-preset="klasik"><span class="pv pv-klasik"></span>Klasik</button>
+ <button class="preset" data-preset="modern"><span class="pv pv-modern"></span>Modern</button>
+ <button class="preset" data-preset="elegan"><span class="pv pv-elegan"></span>Elegan Hijau</button>
+ <button class="preset" data-preset="ceria"><span class="pv pv-ceria"></span>Gelombang</button>
+ </div>
+ <button class="btn btn-sm btn-light border btn-block mt-3" id="btnKosongkan"><i class="far fa-file"></i> Kanvas kosong</button>
+ </section>
+
+ <section data-isi="teks" hidden>
+ <h6 class="judul-panel">Tambah Teks</h6>
+ <button class="btn btn-light border btn-block text-left mb-2 tambah-teks" data-gaya="judul"><span class="h4 font-weight-bold mb-0">Judul</span></button>
+ <button class="btn btn-light border btn-block text-left mb-2 tambah-teks" data-gaya="subjudul"><span class="h6 font-weight-bold mb-0">Subjudul</span></button>
+ <button class="btn btn-light border btn-block text-left mb-3 tambah-teks" data-gaya="isi"><span class="small">Isi teks paragraf</span></button>
+ <h6 class="judul-panel">Data Otomatis <i class="fas fa-magic text-warning"></i></h6>
+ <p class="small text-muted mb-2">Klik untuk menambah teks yang diisi otomatis saat sertifikat dibuat. Saat mengedit teks, klik untuk menyisipkan di posisi kursor.</p>
+ <div class="d-flex flex-wrap">
+ {% for ph, ket in placeholder.items() %}
+ <button class="btn btn-sm btn-outline-primary chip-ph" data-ph="{{ ph }}" title="{{ ket }}">{{ ph }}</button>
+ {% endfor %}
+ </div>
+ </section>
+
+ <section data-isi="elemen" hidden>
+ <h6 class="judul-panel">Bingkai</h6>
+ <div class="grid-elemen">
+ {% for n in ['bingkai-klasik', 'bingkai-emas', 'bingkai-modern', 'sudut-geometris'] %}
+ <button class="elemen" data-svg="{{ n }}" data-penuh="1" title="{{ n }}"><img src="{{ url_for('static', filename='svg/elemen/' ~ n ~ '.svg') }}" alt="{{ n }}"></button>
+ {% endfor %}
+ </div>
+ <h6 class="judul-panel mt-3">Ornamen & Lencana</h6>
+ <div class="grid-elemen">
+ {% for n in ['medali', 'perisai', 'daun-laurel', 'pita', 'ornamen-sudut', 'pembatas', 'bintang', 'gelombang'] %}
+ <button class="elemen" data-svg="{{ n }}" title="{{ n }}"><img src="{{ url_for('static', filename='svg/elemen/' ~ n ~ '.svg') }}" alt="{{ n }}"></button>
+ {% endfor %}
+ </div>
+ <h6 class="judul-panel mt-3">Bentuk</h6>
+ <div class="grid-elemen bentuk">
+ <button class="elemen" data-bentuk="persegi" title="Persegi"><i class="fas fa-square"></i></button>
+ <button class="elemen" data-bentuk="bulat" title="Persegi membulat"><i class="fas fa-stop" style="border-radius:6px"></i></button>
+ <button class="elemen" data-bentuk="lingkaran" title="Lingkaran"><i class="fas fa-circle"></i></button>
+ <button class="elemen" data-bentuk="segitiga" title="Segitiga"><i class="fas fa-play fa-rotate-270"></i></button>
+ <button class="elemen" data-bentuk="garis" title="Garis"><i class="fas fa-minus"></i></button>
+ <button class="elemen" data-bentuk="qr" title="QR verifikasi otomatis"><i class="fas fa-qrcode"></i></button>
+ </div>
+ <p class="small text-muted mt-2"><i class="fas fa-qrcode"></i> QR diisi otomatis tautan verifikasi keaslian sertifikat.</p>
+ <h6 class="judul-panel mt-3">Ikon</h6>
+ <div class="grid-elemen bentuk">
+ {% for ik in ['award', 'medal', 'trophy', 'star', 'graduation-cap', 'certificate', 'crown', 'gem', 'landmark', 'book', 'handshake', 'lightbulb'] %}
+ <button class="elemen" data-ikon="{{ ik }}" title="{{ ik }}"><i class="fas fa-{{ ik }}"></i></button>
+ {% endfor %}
+ </div>
+ </section>
+
+ <section data-isi="unggah" hidden>
+ <h6 class="judul-panel">Unggah Gambar</h6>
+ <p class="small text-muted">Logo instansi, tanda tangan (PNG transparan), cap, atau foto. PNG/JPG/WEBP.</p>
+ <label class="btn btn-primary btn-block"><i class="fas fa-upload"></i> Pilih gambar
+ <input type="file" id="fileGambar" accept="image/png,image/jpeg,image/webp" hidden multiple></label>
+ <div id="galeriUnggah" class="grid-elemen mt-3"></div>
+ </section>
+
+ <section data-isi="latar" hidden>
+ <h6 class="judul-panel">Warna Latar</h6>
+ <div class="d-flex flex-wrap mb-2" id="swatchLatar"></div>
+ <input type="color" id="warnaLatar" class="form-control form-control-sm" value="#ffffff">
+ <h6 class="judul-panel mt-3">Gradasi</h6>
+ <div class="d-flex flex-wrap" id="swatchGradasi"></div>
+ <h6 class="judul-panel mt-3">Gambar Latar</h6>
+ <label class="btn btn-light border btn-block btn-sm"><i class="far fa-image"></i> Unggah gambar latar
+ <input type="file" id="fileLatar" accept="image/png,image/jpeg,image/webp" hidden></label>
+ <button class="btn btn-link btn-sm text-danger p-0" id="btnHapusLatar">Hapus latar gambar/gradasi</button>
+ </section>
+ </div>
+ </div>
+
+ {# ---------- Kanvas ---------- #}
+ <div class="area-kanvas">
+ <div class="bar-objek card shadow-sm" id="barObjek">
+ <span class="small text-muted mr-2" id="labelObjek">Pilih elemen pada kanvas</span>
+ <div class="btn-group btn-group-sm aksi-objek">
+ <button class="btn btn-light" data-aksi="duplikat" title="Duplikat (Ctrl+D)"><i class="far fa-clone"></i></button>
+ <button class="btn btn-light" data-aksi="depan" title="Bawa ke depan"><i class="fas fa-arrow-up"></i></button>
+ <button class="btn btn-light" data-aksi="belakang" title="Kirim ke belakang"><i class="fas fa-arrow-down"></i></button>
+ <button class="btn btn-light" data-aksi="tengahH" title="Tengah horizontal"><i class="fas fa-arrows-alt-h"></i></button>
+ <button class="btn btn-light" data-aksi="tengahV" title="Tengah vertikal"><i class="fas fa-arrows-alt-v"></i></button>
+ <button class="btn btn-light" data-aksi="kunci" title="Kunci/Buka kunci"><i class="fas fa-lock"></i></button>
+ <button class="btn btn-light text-danger" data-aksi="hapus" title="Hapus (Delete)"><i class="fas fa-trash"></i></button>
+ </div>
+ </div>
+ <div class="wadah-kanvas" id="wadahKanvas">
+ <div class="bayang-kertas"><canvas id="kanvas"></canvas></div>
+ </div>
+ </div>
+
+ {# ---------- Panel kanan: properti ---------- #}
+ <div class="panel-kanan card shadow-sm">
+ <h6 class="judul-panel">Properti</h6>
+ <div id="propKosong" class="small text-muted">
+ <img src="{{ url_for('static', filename='img/undraw_posting_photo.svg') }}" class="img-fluid mb-2" alt="">
+ Klik elemen untuk mengatur warna, font, ukuran, dan lainnya.<br><br>
+ <b>Tips:</b> klik ganda teks untuk mengetik. Teks yang memuat <code>{nama}</code>, <code>{kegiatan}</code>, dll. diisi otomatis untuk tiap peserta.
+ </div>
+ <div id="propIsi" hidden>
+ <div id="infoDinamis" class="alert alert-warning small py-1 px-2" hidden><i class="fas fa-magic"></i> Teks dinamis — diisi otomatis.</div>
+
+ <div id="grpTeks">
+ <label class="lbl">Font</label>
+ <select id="pFont" class="custom-select custom-select-sm mb-2"></select>
+ <div class="form-row">
+ <div class="col-6"><label class="lbl">Ukuran</label><input type="number" id="pUkuran" min="6" max="300" class="form-control form-control-sm"></div>
+ <div class="col-6"><label class="lbl">Warna</label><input type="color" id="pWarnaTeks" class="form-control form-control-sm"></div>
+ </div>
+ <div class="btn-group btn-group-sm btn-block my-2">
+ <button class="btn btn-light border" data-gaya="bold"><b>B</b></button>
+ <button class="btn btn-light border" data-gaya="italic"><i>I</i></button>
+ <button class="btn btn-light border" data-gaya="underline"><u>U</u></button>
+ <button class="btn btn-light border" data-rata="left"><i class="fas fa-align-left"></i></button>
+ <button class="btn btn-light border" data-rata="center"><i class="fas fa-align-center"></i></button>
+ <button class="btn btn-light border" data-rata="right"><i class="fas fa-align-right"></i></button>
+ </div>
+ <label class="lbl">Jarak huruf <span id="vSpasi"></span></label>
+ <input type="range" id="pSpasi" min="-100" max="1000" step="10" class="custom-range">
+ <label class="lbl">Jarak baris <span id="vBaris"></span></label>
+ <input type="range" id="pBaris" min="0.7" max="2.5" step="0.05" class="custom-range">
+ </div>
+
+ <div id="grpIsi">
+ <div class="form-row">
+ <div class="col-6"><label class="lbl">Warna isi</label><input type="color" id="pIsi" class="form-control form-control-sm"></div>
+ <div class="col-6" id="grpGaris"><label class="lbl">Warna garis</label><input type="color" id="pGaris" class="form-control form-control-sm"></div>
+ </div>
+ <div id="grpTebal"><label class="lbl">Tebal garis</label><input type="range" id="pTebal" min="0" max="30" step="1" class="custom-range"></div>
+ </div>
+
+ <label class="lbl mt-2">Transparansi</label>
+ <input type="range" id="pOpacity" min="0.05" max="1" step="0.05" class="custom-range">
+ <div class="form-row mt-2">
+ <div class="col-6"><label class="lbl">X (px)</label><input type="number" id="pX" class="form-control form-control-sm"></div>
+ <div class="col-6"><label class="lbl">Y (px)</label><input type="number" id="pY" class="form-control form-control-sm"></div>
+ </div>
+ </div>
+ </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='vendor/fabric/fabric.min.js') }}"></script>
+<script>
+window.SIMA = {
+ w: {{ w }}, h: {{ h }}, orientasi: {{ t.orientasi|tojson }},
+ dataUrl: {{ url_for('admin.desain_data', tid=t.id)|tojson }},
+ simpanUrl: {{ url_for('admin.desain_simpan', tid=t.id)|tojson }},
+ fontsUrl: {{ url_for('main.fonts_json')|tojson }},
+ fontBase: {{ (url_for('main.fonts_json')|replace('fonts.json', 'fonts/'))|tojson }},
+ svgBase: {{ url_for('static', filename='svg/elemen/')|tojson }},
+ logoSrc: {{ logo_url()|tojson }},
+ csrf: {{ csrf_token()|tojson }},
+ contoh: {
+ '{nama}': 'BUDI SANTOSO, S.Kom.', '{nip}': 'NIP. 198801012010011001', '{instansi}': 'Instansi Anda',
+ '{jabatan}': 'Pranata Komputer Ahli Muda', '{kegiatan}': 'Diklat Kepemimpinan Pengawas Angkatan III', '{kategori}': 'Diklat',
+ '{tanggal}': '4 s.d. 6 November 2026', '{tempat}': 'Ruang Pertemuan Utama', '{jp}': '30', '{materi}': 'Wawasan Kebangsaan, Kepemimpinan Pelayanan',
+ '{nomor}': {{ contoh_nomor|tojson }},
+ '{kementerian}': {{ pengaturan('nama_instansi')|tojson }}, '{unit_kerja}': {{ pengaturan('unit_kerja')|tojson }},
+ '{kementerian_kapital}': {{ pengaturan('nama_instansi').upper()|tojson }},
+ '{unit_kerja_kapital}': {{ pengaturan('unit_kerja').upper()|tojson }},
+ '{alamat}': {{ pengaturan('alamat_instansi')|tojson }}, '{nip_angka}': '198801012010011001',
+ '{penyelenggara}': {{ pengaturan('unit_kerja')|tojson }}, '{tahun}': '2026',
+ '{keterangan_jp}': ', dengan jumlah 30 Jam Pelajaran (JP)',
+ '{penandatangan}': 'Dr. NAMA PEJABAT, S.Hut., M.Si.',
+ '{jabatan_penandatangan}': 'Kepala Unit Kerja Contoh', '{nip_penandatangan}': 'NIP. 197001011995031001',
+ '{kota}': {{ pengaturan('kota')|tojson }}, '{tanggal_terbit}': '14 November 2026'
+ }
+};
+</script>
+<script src="{{ url_for('static', filename='js/desainer.js') }}"></script>
+{% endblock %}

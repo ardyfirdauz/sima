@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notulen · {{ n.judul }}</title>
+<style>
+ @page { size: Letter; margin: 1.5cm 0.6cm 1cm 0.6cm; }
+ body { font-family: Arial, Helvetica, sans-serif; font-size: 11pt; color: #111; background: #e9edf2; margin: 0; }
+ .kertas { background: #fff; width: 21.59cm; max-width: 100%; margin: 1.5rem auto; padding: 1.5cm .6cm 1cm; box-shadow: 0 2px 12px rgba(0,0,0,.12); box-sizing: border-box; }
+ table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+ th, td { border: 1.5px solid #9aba58; vertical-align: top; }
+ .kepala { background: #bf8f00; color: #fff; height: 1.2cm; position: relative; }
+ .logo { position: absolute; left: .45cm; top: 50%; transform: translateY(-50%); display: flex; gap: .35cm; align-items: center; }
+ .logo img { height: .95cm; width: auto; }
+ .judul { text-align: center; font-weight: 700; font-size: 12pt; line-height: 1.2cm; }
+ .label { width: 27.3%; background: #bf8f00; color: #fff; font-weight: 700; font-size: 10.5pt; text-align: left; padding: .2cm .2cm; }
+ .isi { padding: .2cm .25cm; white-space: pre-wrap; line-height: 1.45; min-height: 1cm; }
+ tr.tinggi .isi { height: 1.9cm; }
+ .ttd { width: 6.5cm; margin: 1.6cm 0 0 auto; font-size: 12pt; }
+ .ttd .ruang { height: 2cm; }
+ .alat { text-align: center; margin: 1rem; font-family: system-ui, sans-serif; }
+ .alat button, .alat a { font: 600 14px system-ui, sans-serif; padding: .55rem 1.1rem; border-radius: .45rem; border: 1px solid #12355b; background: #12355b; color: #fff; cursor: pointer; text-decoration: none; margin: 0 .25rem; display: inline-block; }
+ .alat a { background: #fff; color: #12355b; }
+ @media print {
+ body { background: #fff; } .kertas { box-shadow: none; margin: 0; padding: 0; width: auto; } .alat { display: none; }
+ th, .kepala, .label { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+ }
+</style>
+</head>
+<body>
+<div class="alat">
+ <button onclick="window.print()">Cetak / Simpan PDF</button>
+ <a href="{{ url_for('notulen.unduh_docx', nid=n.id) }}">Unduh DOCX</a>
+ <a href="{{ url_for('notulen.form', nid=n.id) }}">Kembali</a>
+</div>
+<div class="kertas">
+ <table>
+ <colgroup><col style="width:27.3%"><col></colgroup>
+ <tr><th colspan="2" class="kepala">
+ <span class="logo">
+ <img src="{{ logo_url() if logo_ada else url_for('static', filename='img/notulen-logo.png') }}" alt="">
+ <img src="{{ url_for('static', filename='img/berakhlak.png') }}" alt="BerAKHLAK">
+ </span>
+ <div class="judul">NOTULEN RAPAT</div>
+ </th></tr>
+ {% for kolom, label in kolom_format %}
+ <tr class="{{ 'tinggi' if kolom in ('pembukaan', 'pembahasan', 'kesimpulan', 'peserta', 'nomor_undangan') }}">
+ <th class="label">{{ label }}</th>
+ <td class="isi">{{ n[kolom] or '' }}</td>
+ </tr>
+ {% endfor %}
+ </table>
+ <div class="ttd">
+ <div>Tanda Tangan Notulis</div>
+ <div class="ruang"></div>
+ <div>{{ n.notulis or 'Nama' }}</div>
+ <div>NIP {{ n.notulis_nip or '' }}</div>
+ </div>
+</div>
+</body>
+</html>

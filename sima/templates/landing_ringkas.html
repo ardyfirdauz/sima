@@ -1,0 +1,41 @@
+{# Tampilan halaman publik "Ringkas": hanya agenda, tanpa hero. #}
+{% extends "publik_base.html" %}
+{% from "_macros.html" import ikon_mode %}
+{% block title %}Agenda{% endblock %}
+
+{% block content %}
+<section id="agenda" class="pt-2">
+ <div class="row">
+ {% for judul, tanggal, daftar in [('Hari Ini', hari_ini, hari), ('Besok', besok, esok)] %}
+ <div class="col-lg-6 mb-4">
+ <div class="kartu-panel h-100">
+ <header class="panel-kepala">
+ <div>
+ <h2 class="panel-judul">{{ judul }}</h2>
+ <div class="panel-sub">{{ tanggal|tgl }}</div>
+ </div>
+ <span class="panel-jumlah">{{ daftar|length }} agenda</span>
+ </header>
+ <div class="panel-isi">
+ {% for k in daftar %}
+ <div class="ringkas-baris">
+ <div class="ringkas-jam">{{ k.mulai|jam }}</div>
+ <div class="ringkas-isi">
+ <span class="ringkas-judul">{{ k.judul }}</span>
+ <div class="ringkas-meta">{{ ikon_mode(k) }} {{ k.mulai|jam }} – {{ k.selesai|jam }}{% if k.tempat %} · {{ k.tempat }}{% endif %}</div>
+ </div>
+ {% if k.presensi_dibuka %}
+ <a class="btn btn-success btn-sm btn-absen" href="{{ url_for('main.absensi', kid=k.slug) }}"><i class="fas fa-fingerprint mr-1"></i> Absen</a>
+ {% endif %}
+ </div>
+ {% else %}
+ <div class="ringkas-baris"><div class="ringkas-isi"><span class="ringkas-judul text-gray-500">Belum ada agenda — agenda akan muncul di sini.</span></div></div>
+ {% endfor %}
+ </div>
+ </div>
+ </div>
+ {% endfor %}
+ </div>
+ <p class="text-center small text-gray-600 mt-2 mb-0"><i class="fas fa-history"></i> Riwayat agenda &amp; sertifikat tersedia di dashboard peserta.</p>
+</section>
+{% endblock %}

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="id" data-tema="{{ tema_mode }}" data-warna="{{ tema_warna }}">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+ <title>{% block title %}Agenda &amp; Sertifikat{% endblock %} · {{ pengaturan('nama_aplikasi') }}</title>
+ <link rel="icon" href="{{ logo_url() }}">
+ <link href="{{ url_for('static', filename='vendor/fontawesome-free/css/all.min.css') }}" rel="stylesheet">
+ <link href="{{ url_for('static', filename='vendor/sb-admin-2/css/sb-admin-2.min.css') }}" rel="stylesheet">
+ <link href="{{ url_for('static', filename='css/tokens.css') }}" rel="stylesheet">
+ <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+ <link href="{{ url_for('static', filename='css/unslop.css') }}" rel="stylesheet">
+ {% include "_tema_head.html" %}
+</head>
+{% from "_tombol_tema.html" import tombol_tema %}
+<body class="publik">
+<nav class="navbar navbar-expand navbar-light nav-publik sticky-top">
+ <div class="publik-lebar">
+ <a class="navbar-brand d-flex align-items-center" href="{{ url_for('main.landing') }}">
+ <img src="{{ logo_url() }}" class="nav-logo mr-2" alt="Logo instansi">
+ <span class="nav-merek"><b>{{ pengaturan('nama_aplikasi') }}</b><small>{{ pengaturan('nama_instansi') }}</small></span>
+ </a>
+ <ul class="nav-kanan">
+ <li>{{ tombol_tema() }}</li>
+ {% if current_user.is_authenticated %}
+ <li><a class="btn btn-primary" href="{{ url_for('main.dashboard') }}"><i class="fas fa-th-large mr-1"></i> Dashboard</a></li>
+ {% else %}
+ <li class="d-none d-md-block"><a class="btn btn-link" href="{{ url_for('auth.aktivasi') }}">Aktivasi Akun</a></li>
+ <li><a class="btn btn-primary" href="{{ url_for('auth.login') }}"><i class="fas fa-sign-in-alt mr-1"></i> Masuk</a></li>
+ {% endif %}
+ </ul>
+ </div>
+</nav>
+
+{% block hero %}{% endblock %}
+<main class="publik-lebar py-4">
+ {% with pesan = get_flashed_messages(with_categories=true) %}
+ {% for kat, isi in pesan %}
+ <div class="alert alert-{{ 'info' if kat == 'message' else kat }} alert-dismissible fade show shadow-sm flash-swal" data-kategori="{{ 'info' if kat == 'message' else kat }}">{{ isi }}
+ <button type="button" class="close" data-dismiss="alert">&times;</button></div>
+ {% endfor %}
+ {% endwith %}
+ {% block content %}{% endblock %}
+</main>
+<footer class="footer-publik">
+ <svg class="footer-bukit" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+ <path d="M0 40 C240 10 480 10 720 30 C960 50 1200 50 1440 20 V60 H0 Z" fill="var(--sb-primary-dark, #1e293b)"/>
+ </svg>
+ <div class="footer-isi">
+ <div class="publik-lebar d-flex flex-wrap justify-content-between align-items-center">
+ <span>&copy; {{ now.year }} {{ pengaturan('nama_instansi') }} · {{ pengaturan('unit_kerja') }}</span>
+ </div>
+ </div>
+</footer>
+<script src="{{ url_for('static', filename='vendor/jquery/jquery.min.js') }}"></script>
+<script src="{{ url_for('static', filename='vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/vektor.js') }}"></script>
+{% block scripts %}{% endblock %}
+{% include "_sweetalert.html" %}
+{% include "_sinkron_tema.html" %}
+</body>
+</html>

@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Notulen · ' ~ n.judul if n.id else 'Notulen Baru' }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('notulen.daftar') }}" class="small">&larr; Notulen Rapat</a>
+<div class="d-sm-flex align-items-center justify-content-between mt-2 mb-3">
+ <h1 class="h3 mb-0 text-gray-800">{{ 'Notulen Rapat' if n.id else 'Notulen Baru' }}</h1>
+ <div class="mt-2 mt-sm-0 d-flex flex-wrap align-items-center" style="gap:.5rem">
+ <span class="small text-muted mr-2" id="statusSimpan">{{ 'Tersimpan' if n.id else 'Belum disimpan' }}</span>
+ <a href="{{ url_for('notulen.petunjuk') }}" class="btn btn-sm btn-light border"><i class="fas fa-question-circle mr-1"></i> Petunjuk</a>
+ <a href="{{ url_for('notulen.cetak', nid=n.id) if n.id else '#' }}" target="_blank" class="btn btn-sm btn-light border {{ '' if n.id else 'disabled' }}" id="tautanCetak"><i class="fas fa-print mr-1"></i> Cetak</a>
+ <a href="{{ url_for('notulen.unduh_docx', nid=n.id) if n.id else '#' }}" class="btn btn-sm btn-light border {{ '' if n.id else 'disabled' }}" id="tautanDocx"><i class="fas fa-file-word mr-1"></i> Unduh DOCX</a>
+ </div>
+</div>
+
+<form method="post" enctype="multipart/form-data" id="formNotulen" action="{{ request.full_path if not n.id else url_for('notulen.form', nid=n.id) }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="hidden" name="metode" id="metode" value="{{ n.metode or '' }}">
+<div class="row">
+ {# ================= Kiri: data rapat, rekaman, transkrip ================= #}
+ <div class="col-xl-4 tidak-cetak">
+ <div class="card mb-4">
+ <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-info-circle mr-1"></i> Data Rapat</h6></div>
+ <div class="card-body">
+ <div class="form-group"><label>Judul rapat *</label><input name="judul" class="form-control" required maxlength="255" value="{{ n.judul or '' }}"></div>
+ <div class="form-group"><label>Kaitkan dengan kegiatan</label>
+ <select name="kegiatan_id" class="custom-select">
+ <option value="">— tidak dikaitkan —</option>
+ {% for k in kegiatan %}<option value="{{ k.id }}" {{ 'selected' if n.kegiatan_id == k.id }}>{{ k.mulai|tgl }} · {{ k.judul|truncate(50) }}</option>{% endfor %}
+ </select></div>
+ <div class="form-row">
+ <div class="form-group col-sm-7 col-xl-12"><label>Waktu mulai</label>
+ <input type="datetime-local" name="waktu" id="waktu" class="form-control" value="{{ n.waktu.strftime('%Y-%m-%dT%H:%M') if n.waktu else '' }}"></div>
+ <div class="form-group col-sm-5 col-xl-12 mb-0"><label>Pimpinan rapat</label>
+ <input name="pimpinan" id="pimpinan" class="form-control" value="{{ n.pimpinan or '' }}" placeholder="dipakai di kalimat pembukaan"></div>
+ </div>
+ </div>
+ </div>
+
+ <div class="card mb-4">
+ <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-microphone mr-1"></i> Rekam &amp; Transkrip</h6></div>
+ <div class="card-body">
+ <div class="rekam-panel d-flex align-items-center" style="gap:1rem">
+ <button type="button" class="btn btn-primary rekam-tombol" id="tombolRekam" title="Mulai merekam"><i class="fas fa-microphone"></i></button>
+ <div class="flex-grow-1 min-w-0">
+ <div class="rekam-waktu" id="rekamWaktu">00:00</div>
+ <div class="rekam-status" id="rekamStatus">Klik mikrofon untuk merekam. Ucapan diketik otomatis.</div>
+ </div>
+ </div>
+ <div class="transkrip-sementara small mt-2" id="transkripSementara"></div>
+ <audio id="pemutar" controls class="w-100 mt-2" {{ '' if n.audio else 'hidden' }}
+ {% if n.audio %}src="{{ url_for('notulen.audio', nid=n.id) }}"{% endif %}></audio>
+ <input type="file" name="audio" id="inputAudio" hidden accept="audio/*">
+
+ <label class="mt-3 d-flex justify-content-between"><span>Transkrip</span><span class="small text-muted font-weight-normal" id="jumlahKata"></span></label>
+ <textarea name="transkrip" id="transkrip" rows="9" class="form-control" placeholder="Hasil rekaman muncul di sini. Bisa juga diketik atau ditempel dari Zoom/Teams/Meet.">{{ n.transkrip or '' }}</textarea>
+ <div class="small mt-1"><label class="mb-0 font-weight-normal text-muted">Impor TXT/VTT/SRT:
+ <input type="file" name="berkas_transkrip" id="berkasTranskrip" accept=".txt,.vtt,.srt,text/plain,text/vtt" class="small"></label></div>
+
+ <button type="button" class="btn btn-primary btn-block mt-3" id="tombolSusun"><i class="fas fa-file-import mr-1"></i> Masukkan ke Notulen</button>
+ <button type="button" class="btn btn-light border btn-block" id="tombolRapikanTranskrip"><i class="fas fa-spell-check mr-1"></i> Rapikan Transkrip ke Bahasa Baku</button>
+ <div class="small text-muted mt-2"><i class="fas fa-shield-alt"></i> Perbaikan bahasa diproses di server instansi sendiri — tidak dikirim ke AI eksternal.</div>
+ </div>
+ </div>
+ </div>
+
+ {# ================= Kanan: format notulen baku, dapat disunting langsung ================= #}
+ <div class="col-xl-8">
+ <div class="card mb-4">
+ <div class="card-header d-flex flex-wrap justify-content-between align-items-center tidak-cetak">
+ <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-file-alt mr-1"></i> Format Notulen Rapat</h6>
+ <div class="d-flex flex-wrap" style="gap:.4rem">
+ <button type="button" class="btn btn-sm btn-light border" id="tombolRapikanSemua"><i class="fas fa-spell-check mr-1"></i> Rapikan Semua Bahasa</button>
+ <button type="submit" class="btn btn-sm btn-primary"><i class="fas fa-save mr-1"></i> Simpan</button>
+ </div>
+ </div>
+ <div class="card-body format-wadah">
+ <div class="small text-muted mb-2 tidak-cetak"><i class="fas fa-mouse-pointer"></i> Klik isian mana pun untuk mengubah langsung; perubahan tersimpan otomatis. Ikon <i class="fas fa-spell-check"></i> merapikan bahasa kolom tersebut.</div>
+ <table class="format-notulen">
+ <tr>
+ <th colspan="2" class="fn-kepala">
+ <span class="fn-logo">
+ <img src="{{ logo_url() if logo_ada else url_for('static', filename='img/notulen-logo.png') }}" alt="Logo instansi">
+ <img src="{{ url_for('static', filename='img/berakhlak.png') }}" alt="BerAKHLAK">
+ </span>
+ <span class="fn-judul">NOTULEN RAPAT</span>
+ </th>
+ </tr>
+ {% for kolom, label in kolom_format %}
+ <tr>
+ <th class="fn-label">{{ label }}</th>
+ <td class="fn-isi">
+ <textarea name="{{ kolom }}" id="fn-{{ kolom }}" class="fn-input" rows="1" spellcheck="true"
+ placeholder="{{ {'nomor_undangan': 'Nomor undangan / tanggal undangan', 'peserta': 'Satu nama per baris', 'agenda': 'Agenda rapat', 'pembukaan': 'Rapat dibuka pada pukul … WIB oleh …', 'pembahasan': '1. …', 'kesimpulan': 'Kesimpulan: … Rapat ditutup pada pukul … WIB.'}.get(kolom, '') }}">{{ n[kolom] or '' }}</textarea>
+ <button type="button" class="fn-rapikan tidak-cetak" data-target="fn-{{ kolom }}" title="Rapikan bahasa kolom ini"><i class="fas fa-spell-check"></i></button>
+ </td>
+ </tr>
+ {% endfor %}
+ </table>
+ <div class="fn-ttd">
+ <div>Tanda Tangan Notulis</div>
+ <div class="fn-ttd-ruang"></div>
+ <div id="ttdNama" class="font-weight-bold">{{ n.notulis or 'Nama' }}</div>
+ <div class="d-flex align-items-center">NIP&nbsp;<input name="notulis_nip" class="fn-input fn-nip" value="{{ n.notulis_nip or '' }}" placeholder="………………" inputmode="numeric"></div>
+ </div>
+ </div>
+ </div>
+ </div>
+</div>
+</form>
+
+{% if n.id %}
+<form method="post" action="{{ url_for('notulen.hapus', nid=n.id) }}" data-konfirmasi="Hapus notulen ini beserta rekamannya?" class="mb-4 tidak-cetak">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="btn btn-sm btn-outline-danger"><i class="fas fa-trash mr-1"></i> Hapus Notulen</button>
+</form>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+ var URL_SUSUN = '{{ url_for("notulen.susun") }}', URL_RAPIKAN = '{{ url_for("notulen.rapikan_teks") }}';
+ var token = document.querySelector('meta[name="csrf-token"]').content;
+ var formEl = document.getElementById('formNotulen');
+ var statusSimpan = document.getElementById('statusSimpan');
+ var transkrip = document.getElementById('transkrip');
+ function $(id) { return document.getElementById(id); }
+
+ function postJSON(url, data) {
+ return fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-CSRFToken': token }, body: JSON.stringify(data) })
+ .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+ }
+
+ // ---------- Kolom format tumbuh mengikuti isi ----------
+ function tumbuh(el) { el.style.height = 'auto'; el.style.height = (el.scrollHeight + 2) + 'px'; }
+ var isian = document.querySelectorAll('textarea.fn-input');
+ isian.forEach(function (el) { tumbuh(el); el.addEventListener('input', function () { tumbuh(el); }); });
+ window.addEventListener('resize', function () { isian.forEach(tumbuh); });
+ $('fn-notulis').addEventListener('input', function () { $('ttdNama').textContent = this.value.trim() || 'Nama'; });
+
+ function isi(id, nilai) { var el = $(id); el.value = nilai; tumbuh(el); }
+
+ // ---------- Simpan otomatis ----------
+ var jeda = null, sedangSimpan = false, perluLagi = false;
+ function jadwalkanSimpan() { statusSimpan.textContent = 'Menyimpan…'; clearTimeout(jeda); jeda = setTimeout(simpanOtomatis, 1500); }
+ function simpanOtomatis() {
+ if (!formEl.judul.value.trim()) { statusSimpan.textContent = 'Isi judul rapat agar tersimpan otomatis'; return; }
+ if (sedangSimpan) { perluLagi = true; return; }
+ sedangSimpan = true;
+ var data = new FormData(formEl);
+ data.delete('berkas_transkrip');
+ var adaAudio = $('inputAudio').files.length > 0;
+ if (!adaAudio) data.delete('audio');
+ fetch(formEl.action, { method: 'POST', headers: { 'X-Autosimpan': '1' }, body: data })
+ .then(function (r) { return r.json(); })
+ .then(function (h) {
+ if (!h.ok) { statusSimpan.textContent = h.pesan || 'Gagal menyimpan'; return; }
+ statusSimpan.textContent = 'Tersimpan otomatis ' + h.waktu;
+ if (adaAudio) $('inputAudio').value = '';
+ if (formEl.action.indexOf('/baru') > -1 || !/\/\d+$/.test(new URL(formEl.action).pathname)) {
+ formEl.action = h.url;
+ history.replaceState(null, '', h.url);
+ $('tautanCetak').href = h.url + '/cetak'; $('tautanCetak').classList.remove('disabled');
+ $('tautanDocx').href = h.url + '/unduh.docx'; $('tautanDocx').classList.remove('disabled');
+ }
+ })
+ .catch(function () { statusSimpan.textContent = 'Gagal menyimpan — periksa koneksi'; })
+ .finally(function () { sedangSimpan = false; if (perluLagi) { perluLagi = false; jadwalkanSimpan(); } });
+ }
+ formEl.addEventListener('input', function (e) { if (e.target.type !== 'file') jadwalkanSimpan(); });
+ formEl.addEventListener('change', function (e) { if (e.target.tagName === 'SELECT' || e.target.type === 'datetime-local') jadwalkanSimpan(); });
+ $('berkasTranskrip').addEventListener('change', function () { if (this.files.length) formEl.submit(); });
+ document.addEventListener('keydown', function (e) {
+ if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); clearTimeout(jeda); simpanOtomatis(); }
+ });
+
+ // ---------- Perbaikan bahasa baku (server sendiri) ----------
+ function rapikanKolom(el, tombol) {
+ if (!el.value.trim()) return Promise.resolve();
+ var lama = el.value;
+ if (tombol) tombol.classList.add('proses');
+ return postJSON(URL_RAPIKAN, { teks: el.value }).then(function (h) {
+ el.value = h.teks; tumbuh(el); el.dataset.sebelum = lama;
+ }).finally(function () { if (tombol) tombol.classList.remove('proses'); });
+ }
+ document.querySelectorAll('.fn-rapikan').forEach(function (b) {
+ b.addEventListener('click', function () { rapikanKolom($(b.dataset.target), b).then(jadwalkanSimpan); });
+ });
+ $('tombolRapikanSemua').addEventListener('click', function () {
+ var b = this; b.disabled = true;
+ Promise.all(Array.prototype.map.call(isian, function (el) {
+ return ['fn-peserta', 'fn-notulis', 'fn-nomor_undangan', 'fn-tanggal_waktu'].indexOf(el.id) > -1 ? null : rapikanKolom(el);
+ })).then(jadwalkanSimpan).finally(function () { b.disabled = false; });
+ });
+ $('tombolRapikanTranskrip').addEventListener('click', function () { rapikanKolom(transkrip).then(function () { hitung(); jadwalkanSimpan(); }); });
+
+ $('tombolSusun').addEventListener('click', function () {
+ var tombol = this;
+ if (!transkrip.value.trim()) { simaAlert('Transkrip masih kosong. Rekam rapat atau tempel transkrip terlebih dahulu.', 'warning'); return; }
+ var adaIsi = ['fn-pembukaan', 'fn-pembahasan', 'fn-kesimpulan'].some(function (id) { return $(id).value.trim(); });
+ var lanjut = adaIsi
+   ? simaKonfirmasi('Kolom Pembukaan, Pembahasan, dan Kesimpulan/Penutup akan diganti dengan hasil dari transkrip. Lanjutkan?')
+   : Promise.resolve(true);
+ lanjut.then(function (ok) {
+ if (!ok) return;
+ tombol.disabled = true; tombol.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Merapikan bahasa…';
+ return postJSON(URL_SUSUN, { transkrip: transkrip.value, pimpinan: $('pimpinan').value, waktu: $('waktu').value, agenda: $('fn-agenda').value })
+ .then(function (h) {
+ isi('fn-pembukaan', h.pembukaan); isi('fn-pembahasan', h.pembahasan); isi('fn-kesimpulan', h.kesimpulan);
+ $('metode').value = 'rapi';
+ $('fn-pembukaan').scrollIntoView({ behavior: 'smooth', block: 'center' });
+ jadwalkanSimpan();
+ })
+ .catch(function () { simaAlert('Gagal memproses transkrip.', 'error'); })
+ .finally(function () { tombol.disabled = false; tombol.innerHTML = '<i class="fas fa-file-import mr-1"></i> Masukkan ke Notulen'; });
+ });
+ });
+
+ // ---------- Rekaman & transkrip otomatis ----------
+ var tombol = $('tombolRekam'), statusEl = $('rekamStatus'), waktuEl = $('rekamWaktu'), sementara = $('transkripSementara');
+ var pemutar = $('pemutar'), inputAudio = $('inputAudio'), jumlahKata = $('jumlahKata');
+ var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+ var perekam = null, potongan = [], pengenal = null, merekam = false, mulai = 0, pewaktu = null;
+
+ function hitung() { var n = (transkrip.value.match(/\S+/g) || []).length; jumlahKata.textContent = n ? n + ' kata' : ''; }
+ transkrip.addEventListener('input', hitung); hitung();
+ if (!SR) statusEl.textContent = 'Peramban ini tidak mendukung pengetikan otomatis dari suara. Gunakan Google Chrome atau Microsoft Edge, atau ketik/tempel transkrip.';
+
+ function tambahTeks(t) {
+ t = t.trim(); if (!t) return;
+ transkrip.value += (transkrip.value && !/\s$/.test(transkrip.value) ? ' ' : '') + t;
+ transkrip.scrollTop = transkrip.scrollHeight; hitung(); jadwalkanSimpan();
+ }
+ function mulaiPengenal() {
+ if (!SR) return;
+ pengenal = new SR(); pengenal.lang = 'id-ID'; pengenal.continuous = true; pengenal.interimResults = true;
+ pengenal.onresult = function (e) {
+ var sela = '';
+ for (var i = e.resultIndex; i < e.results.length; i++) {
+ if (e.results[i].isFinal) tambahTeks(e.results[i][0].transcript); else sela += e.results[i][0].transcript;
+ }
+ sementara.textContent = sela;
+ };
+ pengenal.onend = function () { if (merekam) { try { pengenal.start(); } catch (err) {} } };
+ try { pengenal.start(); } catch (err) {}
+ }
+ function format(d) { var s = Math.floor(d / 1000); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+
+ tombol.addEventListener('click', function () {
+ if (merekam) { berhenti(); return; }
+ if (!navigator.mediaDevices || !window.MediaRecorder) { statusEl.textContent = 'Perekaman memerlukan halaman https atau localhost.'; return; }
+ navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+ potongan = []; perekam = new MediaRecorder(stream);
+ perekam.ondataavailable = function (e) { if (e.data.size) potongan.push(e.data); };
+ perekam.onstop = function () {
+ stream.getTracks().forEach(function (t) { t.stop(); });
+ var tipe = perekam.mimeType || 'audio/webm', blob = new Blob(potongan, { type: tipe });
+ var ext = tipe.indexOf('ogg') > -1 ? 'ogg' : (tipe.indexOf('mp4') > -1 ? 'm4a' : 'webm');
+ try { var dt = new DataTransfer(); dt.items.add(new File([blob], 'rekaman-rapat.' + ext, { type: tipe })); inputAudio.files = dt.files; } catch (err) {}
+ pemutar.src = URL.createObjectURL(blob); pemutar.hidden = false;
+ statusEl.textContent = 'Rekaman selesai dan disimpan. Klik "Masukkan ke Notulen".';
+ clearTimeout(jeda); simpanOtomatis();
+ };
+ perekam.start(1000); merekam = true; mulai = Date.now();
+ tombol.classList.add('merekam'); tombol.innerHTML = '<i class="fas fa-stop"></i>'; tombol.title = 'Hentikan rekaman';
+ statusEl.textContent = SR ? 'Merekam… ucapan sedang diubah menjadi teks.' : 'Merekam…';
+ pewaktu = setInterval(function () { waktuEl.textContent = format(Date.now() - mulai); }, 500);
+ mulaiPengenal();
+ }).catch(function () { statusEl.textContent = 'Mikrofon tidak dapat diakses. Izinkan akses mikrofon di peramban.'; });
+ });
+ function berhenti() {
+ merekam = false; clearInterval(pewaktu);
+ if (pengenal) { try { pengenal.stop(); } catch (err) {} }
+ if (perekam && perekam.state !== 'inactive') perekam.stop();
+ sementara.textContent = '';
+ tombol.classList.remove('merekam'); tombol.innerHTML = '<i class="fas fa-microphone"></i>'; tombol.title = 'Mulai merekam';
+ }
+ window.addEventListener('beforeunload', function (e) { if (merekam || statusSimpan.textContent === 'Menyimpan…') { e.preventDefault(); e.returnValue = ''; } });
+})();
+</script>
+{% endblock %}

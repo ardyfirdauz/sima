@@ -1,0 +1,173 @@
+{% extends "absensi_base.html" %}
+{% from "_macros.html" import badge_kategori, ikon_mode %}
+{% block title %}{{ k.judul }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-2">
+ <div class="col-lg-8">
+ <div class="card mb-4">
+ <div class="card-header absensi-kepala py-4">
+ <h1 class="h4 mb-1" style="font-weight:600">{{ k.judul }}</h1>
+ <div class="small text-muted">{{ k.mulai|tgl }} · {{ k.mulai|jam }}–{{ k.selesai|jam }} WIB{% if k.tempat %} · {{ k.tempat }}{% endif %}</div>
+ </div>
+ <div class="card-body">
+ {% if not k.presensi_dibuka %}
+ <div class="text-center py-4">
+ <p class="text-gray-700 mb-0">
+ {% if k.status == 'selesai' %}Kegiatan telah selesai; absensi ditutup.
+ {% else %}Absensi dibuka 30 menit sebelum kegiatan dimulai ({{ k.mulai|tgl }} pukul {{ k.mulai|jam }} WIB).{% endif %}
+ </p>
+ </div>
+ {% else %}
+ <div id="absensiCepat" class="absensi-cepat" hidden>
+ <div class="section-label">Absensi sekali klik</div>
+ <div class="absensi-cepat-orang">
+  <div class="absensi-cepat-ikon"><i class="fas fa-user-check"></i></div>
+  <div class="min-w-0">
+   <div class="absensi-cepat-nama" id="cepatNama"></div>
+   <div class="small text-muted" id="cepatInstansi"></div>
+  </div>
+ </div>
+ <p class="small text-muted mb-3">Data diri diambil dari perangkat ini. Satu klik untuk mencatat kehadiran Anda.</p>
+ <button type="button" class="btn btn-primary btn-lg btn-block" id="tombolCepat"><i class="fas fa-fingerprint mr-1"></i> Presensi sekarang</button>
+ <button type="button" class="btn btn-link btn-sm btn-block mt-2" id="ubahData">Ubah data diri</button>
+</div>
+<form method="post" autocomplete="on" id="formAbsensi" class="row">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <div class="col-12 mb-2 section-label">Data diri</div>
+ <div class="form-group col-md-12">
+ <label class="small">Nama lengkap & gelar <span class="text-danger">*</span></label>
+ <input name="nama" value="{{ f.get('nama', '') }}" class="form-control" required maxlength="150" autocomplete="name" placeholder="Sesuai identitas">
+ <small class="text-muted">Dicetak pada sertifikat. Tulis sesuai ejaan yang benar.</small>
+ </div>
+ <div class="form-group col-md-6">
+ <label class="small">Instansi / unit kerja <span class="text-danger">*</span></label>
+ <input name="instansi" value="{{ f.get('instansi', '') }}" class="form-control" required maxlength="150" autocomplete="organization" placeholder="cth. Nama instansi Anda">
+ <small class="text-muted">Dicetak pada sertifikat.</small>
+ </div>
+ <div class="form-group col-md-6">
+ <label class="small">Jabatan <span class="text-danger">*</span></label>
+ <input name="jabatan" value="{{ f.get('jabatan', '') }}" class="form-control" required maxlength="150" autocomplete="organization-title" placeholder="cth. Kepala Unit Kerja">
+ </div>
+ <div class="form-group col-md-6">
+ <label class="small">NIP / ID pegawai <span class="text-muted font-weight-normal">(18 digit, opsional)</span></label>
+ <input name="nip" value="{{ f.get('nip', '') }}" class="form-control" inputmode="numeric" maxlength="21" placeholder="kosongkan bila tidak ada">
+ </div>
+ <div class="form-group col-md-6">
+ <label class="small">No. HP <span class="text-danger">*</span></label>
+ <input name="no_hp" value="{{ f.get('no_hp', '') }}" class="form-control" required inputmode="tel" maxlength="20" autocomplete="tel" placeholder="08xxxxxxxxxx">
+ </div>
+ <div class="form-group col-md-12">
+ <label class="small">Email <span class="text-danger">*</span></label>
+ <input name="email" type="email" value="{{ f.get('email', '') }}" class="form-control" required maxlength="150" autocomplete="email" placeholder="anda@instansi.go.id">
+ </div>
+ <div class="col-12 mt-2 mb-2 section-label">Kode panitia</div>
+ <div class="form-group col-md-12">
+ <label class="small">Kode absensi <span class="text-danger">*</span></label>
+ <input name="kode" class="form-control form-control-lg text-center text-uppercase" style="letter-spacing:.25em;font-weight:600" maxlength="10" required autocomplete="off" placeholder="••••••" value="{{ request.args.get('kode', '') }}">
+ <small class="text-muted">Cantumkan kode yang Anda dapatkan dari panitia. Tanyakan kode kepada panitia bila belum jelas.</small>
+ </div>
+ <div class="col-md-12">
+ <button class="btn btn-success btn-lg btn-block"><i class="fas fa-fingerprint mr-1"></i> Kirim Absensi</button>
+ </div>
+ </form>
+ <p class="small text-muted mt-3 mb-0"><i class="fas fa-info-circle"></i> Gunakan email (dan NIP/ID) yang sama setiap kali absen agar seluruh sertifikat terkumpul di satu akun.
+ Untuk mengunduh sertifikat Anda perlu <a href="{{ url_for('auth.aktivasi') }}">mengaktifkan akun</a>.</p>
+ <p class="small text-muted mt-2 mb-0">Data diri diingat di perangkat ini agar lain kali cukup memasukkan kode absensi.
+ <button type="button" class="btn btn-link btn-sm p-0 align-baseline" id="hapusDataAbsensi">Hapus data tersimpan</button></p>
+ {% endif %}
+ </div>
+ </div>
+ </div>
+ <div class="col-lg-4">
+ {% if k.flyer %}
+ <div class="card shadow-sm mb-4"><div class="card-body p-2">
+ <a href="{{ url_for('main.flyer', kid=k.id) }}?v={{ k.flyer }}" target="_blank" rel="noopener" class="flyer-tautan" title="Perbesar flyer">
+ <img src="{{ url_for('main.flyer', kid=k.id) }}?v={{ k.flyer }}" alt="Flyer {{ k.judul }}" class="flyer-kegiatan">
+ </a>
+ </div></div>
+ {% endif %}
+ <div class="card shadow-sm mb-4"><div class="card-body small">
+ <div class="mb-2">{{ badge_kategori(k) }}</div>
+ {% if k.deskripsi %}<p class="text-gray-700" style="white-space:pre-line">{{ k.deskripsi }}</p>{% endif %}
+ <div>{{ ikon_mode(k) }} {{ {'online': 'Daring', 'offline': 'Luring', 'hybrid': 'Hybrid'}[k.mode] }}</div>
+ {% if k.ber_jp and k.total_jp %}<div class="mt-1"><i class="fas fa-hourglass-half text-warning"></i> {{ k.total_jp }} Jam Pelajaran</div>{% endif %}
+ {% if k.ber_jp and k.materi %}
+ <hr><div class="font-weight-bold mb-1">Materi</div>
+ <ol class="pl-3 mb-0">{% for m in k.materi %}<li>{{ m.judul }} <span class="text-gray-500">({{ m.jp }} JP)</span></li>{% endfor %}</ol>
+ {% endif %}
+ </div></div>
+ </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+ var KUNCI = 'sima.absensi.v1';
+ var f = document.getElementById('formAbsensi');
+ if (!f) return;
+ var bidang = ['nama', 'instansi', 'nip', 'jabatan', 'no_hp', 'email'];
+
+ function baca() {
+ try { return JSON.parse(localStorage.getItem(KUNCI) || '{}') || {}; }
+ catch (e) { return {}; }
+ }
+
+ // Isi otomatis data kunjungan sebelumnya (data dari server tetap diutamakan).
+ var data = baca();
+ bidang.forEach(function (n) {
+ var el = f.elements[n];
+ if (el && !el.value && data[n]) el.value = data[n];
+ });
+
+ // Quick absen: bila QR membawa kode dan data diri sudah tersimpan, cukup satu klik.
+ var kodeUrl = new URLSearchParams(location.search).get('kode') || '';
+ if (!kodeUrl) {
+  var seg = location.pathname.split('/').filter(Boolean).pop() || '';
+  var cocok = seg.match(/-([a-z0-9]{6,10})$/i);
+  if (cocok) kodeUrl = cocok[1].toUpperCase();
+ }
+ var wajib = ['nama', 'instansi', 'jabatan', 'no_hp', 'email'];
+ var lengkap = wajib.every(function (n) { return !!(data[n] && String(data[n]).trim()); });
+ var cepat = document.getElementById('absensiCepat');
+ if (cepat && kodeUrl && lengkap) {
+  document.getElementById('cepatNama').textContent = data.nama;
+  document.getElementById('cepatInstansi').textContent = data.instansi;
+  cepat.hidden = false;
+  f.hidden = true;
+  document.getElementById('tombolCepat').addEventListener('click', function () {
+  bidang.forEach(function (n) {
+   var el = f.elements[n];
+   if (el) el.value = data[n] || '';
+  });
+  var kd = f.elements['kode'];
+  if (kd) kd.value = kodeUrl.toUpperCase();
+  f.requestSubmit();
+  });
+  document.getElementById('ubahData').addEventListener('click', function () {
+  cepat.hidden = true; f.hidden = false;
+  });
+ }
+
+ f.addEventListener('submit', function () {
+ var simpan = {};
+ bidang.forEach(function (n) {
+ var el = f.elements[n];
+ if (el) simpan[n] = el.value.trim();
+ });
+ try { localStorage.setItem(KUNCI, JSON.stringify(simpan)); } catch (e) {}
+ });
+
+ var hapus = document.getElementById('hapusDataAbsensi');
+ if (hapus) hapus.addEventListener('click', function () {
+ try { localStorage.removeItem(KUNCI); } catch (e) {}
+ bidang.forEach(function (n) {
+ var el = f.elements[n];
+ if (el) el.value = '';
+ });
+ hapus.textContent = 'Data tersimpan dihapus.';
+ hapus.disabled = true;
+ });
+})();
+</script>
+{% endblock %}

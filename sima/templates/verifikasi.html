@@ -1,0 +1,53 @@
+{% extends "auth/_layout.html" %}
+{% block title %}Verifikasi Sertifikat{% endblock %}
+{% block content %}
+{% set sah = (p and p.bisa_unduh) or (m and m.bisa_unduh) %}
+{% set dok = (p if (p and p.bisa_unduh) else m) or p %}
+{% if sah %}
+ <div class="text-center mb-3">
+  <div class="verif-lencana"><i class="fas fa-check-circle"></i> Terverifikasi</div>
+  <h1 class="h4 text-gray-900 mb-1">Sertifikat terverifikasi benar</h1>
+  <p class="small text-gray-600 mb-0">Dokumen ini cocok dengan catatan resmi {{ pengaturan('nama_instansi') }}.</p>
+ </div>
+
+ <div class="verif-resmi" role="status">
+  <i class="fas fa-shield-alt mr-2"></i>
+  <div><b>Pemberitahuan resmi</b> — sertifikat ini diterbitkan oleh sistem {{ pengaturan('nama_instansi') }} dan kode verifikasinya terdaftar. Kode: <span class="verif-kode">{{ kode }}</span></div>
+ </div>
+
+ <table class="table table-sm small verif-rincian">
+ <tr><th>Nomor</th><td>{{ dok.nomor_sertifikat }}</td></tr>
+ {% if p %}
+ <tr><th>Nama</th><td>{{ p.user.nama }}</td></tr>
+ <tr><th>Kegiatan</th><td>{{ p.kegiatan.judul }}</td></tr>
+ <tr><th>Kategori</th><td>{{ p.kegiatan.info_kategori.label }}{% if p.kegiatan.total_jp %} · {{ p.kegiatan.total_jp }} JP{% endif %}</td></tr>
+ {% else %}
+ <tr><th>Nama</th><td>{{ m.nama }}</td></tr>
+ <tr><th>Kegiatan</th><td>{{ m.judul or m.batch.nama }}</td></tr>
+ <tr><th>Kategori</th><td>{{ KATEGORI.get(m.kategori, {}).get('label', m.kategori) }}{% if m.jp %} · {{ m.jp }} JP{% endif %}</td></tr>
+ {% endif %}
+ <tr><th>Tanggal terbit</th><td>{{ dok.terbit|tgl }}</td></tr>
+ </table>
+
+ <div class="verif-pratinjau">
+  <div class="verif-pratinjau-kepala"><i class="fas fa-file-pdf mr-1"></i> Pratinjau sertifikat</div>
+  <iframe src="{{ url_for('main.sertifikat_pratinjau', kode=kode) }}" title="Pratinjau sertifikat {{ dok.nomor_sertifikat }}"></iframe>
+ </div>
+ <p class="small text-muted text-center mt-2 mb-0">
+  <a href="{{ url_for('main.sertifikat_pratinjau', kode=kode) }}" target="_blank" rel="noopener">Buka sertifikat</a>
+  · Berkas dapat diunduh oleh pemiliknya setelah masuk.
+ </p>
+{% elif p or m %}
+ <div class="text-center">
+  <i class="fas fa-hourglass-half fa-4x text-warning mb-3"></i>
+  <h1 class="h4 text-gray-900">Sertifikat belum terbit</h1>
+  <p class="small text-gray-600">Kode dikenal, tetapi sertifikat belum diterbitkan. Silakan periksa kembali setelah kegiatan selesai.</p>
+ </div>
+{% else %}
+ <div class="text-center">
+  <i class="fas fa-times-circle fa-4x text-danger mb-3"></i>
+  <h1 class="h4 text-gray-900">Sertifikat tidak ditemukan</h1>
+  <p class="small text-gray-600">Kode verifikasi tidak terdaftar. Sertifikat kemungkinan tidak sah.</p>
+ </div>
+{% endif %}
+{% endblock %}

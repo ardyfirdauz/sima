@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+{% block title %}Pengaturan Aplikasi{% endblock %}
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+ <div>
+ <h1 class="h3 mb-1 text-gray-800">Pengaturan Aplikasi</h1>
+ <div class="small text-gray-600">Nama aplikasi, identitas instansi, halaman publik, dan notifikasi email.</div>
+ </div>
+ <a href="{{ url_for('admin.pengaturan_penomoran') }}" class="btn btn-sm btn-light border mt-2 mt-sm-0"><i class="fas fa-hashtag mr-1"></i> Penomoran Surat</a>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row">
+ <div class="col-lg-6">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-desktop mr-1"></i> Nama & Identitas Aplikasi</h6></div>
+ <div class="card-body">
+ <div class="form-group">
+ <label>Nama aplikasi</label>
+ <input name="nama_aplikasi" class="form-control" value="{{ nilai.nama_aplikasi }}" required maxlength="100">
+ <small class="text-muted">Ditampilkan di sidebar menu, navigasi, judul halaman, dan tanda tangan email.</small>
+ </div>
+ <div class="form-group"><label>Logo instansi (PNG/JPG)</label>
+ <input type="file" name="logo" class="form-control-file" accept=".png,.jpg,.jpeg,image/png,image/jpeg">
+ <div class="small text-muted">Tampil di sidebar, halaman publik, dan kop sertifikat. Kosongkan bila tidak diganti.</div>
+ {% if logo_ada %}<label class="small mt-1"><input type="checkbox" name="hapus_logo" value="1"> hapus logo (kembali ke logo bawaan netral)</label>{% endif %}</div>
+ <div class="form-group"><label>Nama instansi</label><input name="nama_instansi" class="form-control" value="{{ nilai.nama_instansi }}" required></div>
+ <div class="form-group"><label>Unit kerja / bagian</label><input name="unit_kerja" class="form-control" value="{{ nilai.unit_kerja }}" placeholder="cth. Sekretariat / Divisi Umum"></div>
+ <div class="form-group"><label>Alamat (kop surat)</label><textarea name="alamat_instansi" rows="2" class="form-control">{{ nilai.alamat_instansi }}</textarea></div>
+ <div class="form-group mb-0"><label>Kota penerbitan</label><input name="kota" class="form-control" value="{{ nilai.kota }}" required></div>
+ </div>
+ </div>
+
+ <div class="card shadow mb-4 border-left-success">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-globe-asia mr-1"></i> Halaman Publik</h6></div>
+ <div class="card-body">
+ <div class="d-flex flex-column flex-md-row align-items-md-center">
+ <div class="custom-control custom-switch mr-4 mb-2 mb-md-0">
+ <input type="checkbox" class="custom-control-input" id="publikAgenda" name="publik_tampil_agenda" value="1" {{ 'checked' if nilai.publik_tampil_agenda == '1' }}>
+ <label class="custom-control-label font-weight-bold" for="publikAgenda">Tampilkan agenda</label>
+ </div>
+ <div class="small text-gray-600">Hanya agenda <b>hari ini</b> dan <b>besok</b> yang ditandai <i>"Tampil di halaman publik"</i>.
+ <a href="{{ url_for('main.landing') }}" target="_blank">Lihat halaman publik <i class="fas fa-external-link-alt"></i></a></div>
+ </div>
+ <div class="form-group mt-3 mb-0">
+ <label class="font-weight-bold small">Tampilan halaman publik</label>
+ <select name="tampil_template" class="custom-select" aria-label="Pilihan tampilan halaman publik">
+ {% set tam_publik = nilai.tampil_template or 'bawaan' %}
+ <option value="bawaan" {{ 'selected' if tam_publik == 'bawaan' }}>Bawaan — agenda hari ini &amp; besok</option>
+ <option value="acara" {{ 'selected' if tam_publik == 'acara' }}>Acara — kartu agenda dengan ilustrasi</option>
+ <option value="ringkas" {{ 'selected' if tam_publik == 'ringkas' }}>Ringkas — hanya agenda, tanpa hero</option>
+ </select>
+ <small class="text-muted">Cek efeknya di <a href="{{ url_for('main.landing') }}" target="_blank">halaman publik</a> setelah disimpan.</small>
+ </div>
+ </div>
+ </div>
+ <div class="card shadow mb-4 border-left-info">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-palette mr-1"></i> Tema &amp; Warna</h6></div>
+ <div class="card-body">
+ <div class="alert alert-light border small py-2">
+ <i class="fas fa-adjust mr-1"></i> Mode <b>terang/gelap</b> kini dipilih tiap pengguna lewat tombol
+ <i class="fas fa-moon"></i> di toolbar kanan atas, dan diingat di perangkat masing-masing.
+ </div>
+ <div class="form-group mb-0">
+ <label class="font-weight-bold small d-block">Warna aksen</label>
+ <div class="d-flex flex-wrap">
+ {% for kode, nama, warna in [
+ ('resmi', 'Resmi (Navy–Emas)', '#12355b'),
+ ('biru', 'Biru', '#4e73df'),
+ ('netral', 'Netral', '#334155'),
+ ('hijau', 'Hijau', '#1cc88a'),
+ ('teal', 'Teal', '#36b9cc'),
+ ('ungu', 'Ungu', '#7961f0'),
+ ('oranye', 'Oranye', '#e08a00'),
+ ('merah', 'Merah', '#e74a3b')
+ ] %}
+ <div class="custom-control custom-radio pilihan-warna">
+ <input type="radio" class="custom-control-input" id="warna-{{ kode }}" name="tema_warna" value="{{ kode }}" {{ 'checked' if (nilai.tema_warna or 'resmi') == kode }}>
+ <label class="custom-control-label small" for="warna-{{ kode }}"><span class="contoh-warna" style="--contoh: {{ warna }}"></span> {{ nama }}</label>
+ </div>
+ {% endfor %}
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="col-lg-6">
+ <div class="card shadow mb-4 border-left-primary" id="masuk-google">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fab fa-google mr-1"></i> Masuk dengan Google</h6></div>
+ <div class="card-body small">
+ <div class="alert {{ 'alert-success' if google_aktif() else 'alert-secondary' }} py-2 mb-3">
+ Status: <b>{{ 'AKTIF — tombol "Masuk dengan Google" tampil di halaman masuk' if google_aktif() else 'NONAKTIF' }}</b>
+ </div>
+ <div class="custom-control custom-switch mb-3">
+ <input type="checkbox" class="custom-control-input" id="googleAktif" name="google_aktif" value="1" {{ 'checked' if nilai.google_aktif == '1' }}>
+ <label class="custom-control-label font-weight-bold" for="googleAktif">Aktifkan Masuk dengan Google</label>
+ </div>
+ <div class="form-group"><label>Client ID</label>
+ <input name="google_client_id" class="form-control" value="{{ nilai.google_client_id }}" placeholder="xxxxxxxx.apps.googleusercontent.com" autocomplete="off"></div>
+ <div class="form-group"><label>Client Secret</label>
+ <input type="password" name="google_client_secret" class="form-control" value="{{ nilai.google_client_secret }}" autocomplete="new-password" placeholder="GOCSPX-…">
+ <small class="text-muted">Tidak ditampilkan lagi setelah disimpan.</small></div>
+ <div class="form-group"><label>URI pengalihan yang diotorisasi</label>
+ <div class="input-group">
+ <input class="form-control" id="uriGoogle" value="{{ nilai.google_uri }}" readonly>
+ <div class="input-group-append"><button type="button" class="btn btn-light border" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('uriGoogle').value); this.textContent='Disalin'">Salin</button></div>
+ </div>
+ <small class="text-muted">Tempel alamat ini di Google Cloud Console → <i>Authorized redirect URIs</i>.</small>
+ <details class="mt-1"><summary class="text-muted">Alamat server berbeda (mis. di balik proxy/HTTPS)?</summary>
+ <input name="google_redirect_uri" class="form-control form-control-sm mt-1" value="{{ nilai.google_redirect_uri }}" placeholder="{{ nilai.google_uri_otomatis }}">
+ <small class="text-muted">Kosongkan untuk memakai alamat otomatis.</small></details>
+ </div>
+ <div class="form-group"><label>Batasi domain email (opsional)</label>
+ <input name="google_domain" class="form-control" value="{{ nilai.google_domain }}" placeholder="cth. instansi.go.id">
+ <small class="text-muted">Pisahkan dengan koma. Kosong = semua akun Google boleh masuk.</small></div>
+ <div class="custom-control custom-switch">
+ <input type="checkbox" class="custom-control-input" id="googleDaftar" name="google_daftar_baru" value="1" {{ 'checked' if nilai.google_daftar_baru != '0' }}>
+ <label class="custom-control-label" for="googleDaftar">Buat akun peserta otomatis bila email belum terdaftar</label>
+ </div>
+ <details class="mt-3">
+ <summary class="font-weight-bold text-primary">Cara membuat Client ID Google</summary>
+ <ol class="pl-3 mt-2 mb-0">
+ <li>Buka <b>console.cloud.google.com</b> → buat/pilih project.</li>
+ <li><b>APIs &amp; Services → OAuth consent screen</b>: pilih <i>Internal</i> (Google Workspace instansi) atau <i>External</i>, isi nama aplikasi &amp; email.</li>
+ <li><b>Credentials → Create Credentials → OAuth client ID</b>, jenis <b>Web application</b>.</li>
+ <li>Pada <b>Authorized redirect URIs</b> tempel URI pengalihan di atas, lalu <b>Create</b>.</li>
+ <li>Salin <b>Client ID</b> dan <b>Client Secret</b> ke kolom di atas, centang <b>Aktifkan</b>, lalu simpan.</li>
+ </ol>
+ <p class="mt-2 mb-0">Untuk penggunaan di luar komputer ini, Google mewajibkan alamat <b>https://</b> dengan nama domain (bukan alamat IP).</p>
+ </details>
+ </div>
+ </div>
+
+ <div class="card shadow mb-4 border-left-info">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-envelope mr-1"></i> Notifikasi Email</h6></div>
+ <div class="card-body small">
+ <div class="custom-control custom-switch mb-2">
+ <input type="checkbox" class="custom-control-input" id="emailNotifikasi" name="email_notifikasi" value="1" {{ 'checked' if nilai.email_notifikasi == '1' }}>
+ <label class="custom-control-label font-weight-bold" for="emailNotifikasi">Aktifkan notifikasi email</label>
+ </div>
+ <div class="small text-gray-600 mb-3">Akun peserta langsung aktif setelah absensi (kata sandi dikirim ke email), dan email <b>"Sertifikat tersedia"</b> dikirim saat nomor sertifikat terbit.</div>
+ <div class="alert {{ 'alert-success' if email_aktif else 'alert-secondary' }} small py-2 mb-3">
+ <i class="fas {{ 'fa-check-circle' if email_aktif else 'fa-info-circle' }} mr-1"></i>
+ Status: <b>{{ 'Notifikasi email AKTIF' if email_aktif else 'Notifikasi email NONAKTIF' }}</b>
+ </div>
+ <div class="form-row">
+ <div class="form-group col-md-7"><label>SMTP host</label><input name="smtp_host" class="form-control" value="{{ nilai.smtp_host }}" placeholder="smtp.gmail.com"></div>
+ <div class="form-group col-md-3"><label>Port</label><input name="smtp_port" class="form-control" value="{{ nilai.smtp_port }}" placeholder="587"></div>
+ <div class="form-group col-md-2"><label class="d-block">&nbsp;</label>
+ <div class="custom-control custom-switch pt-2"><input type="checkbox" class="custom-control-input" id="smtpTls" name="smtp_tls" value="1" {{ 'checked' if nilai.smtp_tls == '1' }}><label class="custom-control-label small" for="smtpTls" title="STARTTLS">TLS</label></div>
+ </div>
+ </div>
+ <div class="form-row">
+ <div class="form-group col-md-6"><label>Email pengirim</label><input name="smtp_from" class="form-control" value="{{ nilai.smtp_from }}" placeholder="SIMA &lt;noreply@umum.go.id&gt;"></div>
+ <div class="form-group col-md-3"><label>User SMTP (opsional)</label><input name="smtp_user" class="form-control" value="{{ nilai.smtp_user }}"></div>
+ <div class="form-group col-md-3"><label>Kata sandi SMTP</label><input type="password" name="smtp_password" class="form-control" value="{{ nilai.smtp_password }}" autocomplete="new-password"></div>
+ </div>
+ <small class="text-muted">Kata sandi tidak ditampilkan lagi setelah disimpan. Environment variable <code>SIMA_SMTP_*</code> dipakai bila kolom dikosongkan.</small>
+ </div>
+ </div>
+ </div>
+</div>
+
+<details class="card shadow-sm mb-4">
+ <summary class="card-header py-3 font-weight-bold text-primary" style="cursor:pointer">
+ <i class="fas fa-question-circle mr-1"></i> Panduan mengaktifkan notifikasi email
+ </summary>
+ <div class="card-body small text-gray-700">
+ <ol class="pl-3 mb-3">
+ <li>Isi <b>SMTP host</b> dan <b>Email pengirim</b> (mis. <code>noreply@umum.go.id</code>).</li>
+ <li>Gunakan <b>port 587 + TLS</b> untuk kebanyakan penyedia email. Untuk SMTP internal tanpa enkripsi, pakai <b>port 25</b> dan matikan TLS.</li>
+ <li>Jika server SMTP memerlukan login, isi <b>User SMTP</b> dan <b>Kata sandi SMTP</b>. Untuk Gmail/Google Workspace gunakan <b>App Password</b>, bukan kata sandi akun biasa, dan aktifkan verifikasi dua langkah.</li>
+ <li>Centang <b>Aktifkan notifikasi email</b>, lalu klik <b>Simpan Pengaturan Aplikasi</b>.</li>
+ <li>Klik <b>Kirim Uji</b> dengan email Anda. Jika pesan diterima, konfigurasi sudah benar.</li>
+ </ol>
+ <div class="alert alert-info py-2 mb-2"><i class="fas fa-info-circle mr-1"></i>
+ Setelah aktif: peserta yang absen langsung mendapat akun beserta kata sandi lewat email, dan email <b>"Sertifikat Anda telah tersedia"</b> dikirim begitu nomor sertifikat terbit.
+ </div>
+ <p class="mb-0">Kredensial tidak perlu disimpan di database: variabel lingkungan <code>SIMA_SMTP_HOST</code>, <code>SIMA_SMTP_PORT</code>, <code>SIMA_SMTP_USER</code>, <code>SIMA_SMTP_PASSWORD</code>, <code>SIMA_SMTP_FROM</code>, dan <code>SIMA_SMTP_TLS</code> dipakai sebagai cadangan bila kolom dikosongkan. Jika email uji gagal, periksa kredensial, firewall port SMTP keluar, dan log aplikasi.</p>
+ </div>
+</details>
+
+<button class="btn btn-primary"><i class="fas fa-save mr-1"></i> Simpan Pengaturan Aplikasi</button>
+</form>
+
+<div class="card shadow-sm mt-4 mb-4"><div class="card-body d-flex flex-wrap align-items-center">
+ <div class="mr-auto mb-2 mb-sm-0 small text-gray-600">
+ <b><i class="fas fa-paper-plane text-primary mr-1"></i> Uji pengiriman email</b><br>
+ Kirim email contoh untuk memastikan konfigurasi SMTP bekerja.
+ </div>
+ <form method="post" action="{{ url_for('admin.email_uji') }}" class="form-inline">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <input type="email" name="email" class="form-control form-control-sm mr-2" placeholder="email@tujuan.go.id" required>
+ <button class="btn btn-sm btn-outline-primary"><i class="fas fa-paper-plane mr-1"></i> Kirim Uji</button>
+ </form>
+</div></div>
+{% endblock %}
+
+{% block scripts %}
+{% if tema_sinkron %}
+<script>
+try {
+ localStorage.setItem('sima.tema', {{ tema_sinkron|tojson }});
+} catch (e) {}
+</script>
+{% endif %}
+{% endblock %}

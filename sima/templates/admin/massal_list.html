@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Sertifikat Massal{% endblock %}
+{% block content %}
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+ <div>
+ <h1 class="h3 mb-0 text-gray-800">Sertifikat Massal</h1>
+ <div class="small text-gray-600">Unggah Excel, pilih desain, dan terbitkan ratusan sertifikat sekaligus dengan nomor otomatis.</div>
+ </div>
+ <div class="mt-2 mt-sm-0">
+ <a href="{{ url_for('admin.massal_templat') }}" class="btn btn-sm btn-light border mr-1"><i class="fas fa-download mr-1"></i> Templat Excel</a>
+ <a href="{{ url_for('admin.massal_baru') }}" class="btn btn-sm btn-primary"><i class="fas fa-plus mr-1"></i> Buat Batch</a>
+ </div>
+</div>
+
+<div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-layer-group mr-1"></i> Daftar Batch</h6></div>
+ <div class="table-responsive">
+ <table class="table table-sm table-hover mb-0">
+ <thead class="thead-light"><tr><th class="pl-3">Nama Batch</th><th>Desain</th><th class="text-center">Jumlah</th><th>Dibuat</th><th class="text-right pr-3">Aksi</th></tr></thead>
+ <tbody>
+ {% for b, jumlah in data %}
+ <tr>
+ <td class="pl-3">
+ <a href="{{ url_for('admin.massal_detail', bid=b.id) }}" class="font-weight-bold text-gray-800">{{ b.nama }}</a>
+ {% if b.keterangan %}<div class="small text-gray-600">{{ b.keterangan|truncate(90) }}</div>{% endif %}
+ </td>
+ <td class="small">{{ b.template.nama if b.template else 'Layout bawaan Instansi' }}</td>
+ <td class="text-center"><span class="badge badge-primary">{{ jumlah }}</span></td>
+ <td class="small">{{ b.dibuat|tgl }}</td>
+ <td class="text-right pr-3 text-nowrap">
+ <a href="{{ url_for('admin.massal_detail', bid=b.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-list"></i> Kelola</a>
+ <a href="{{ url_for('admin.massal_zip', bid=b.id) }}" class="btn btn-sm btn-success" title="Unduh semua PDF (ZIP)"><i class="fas fa-file-archive"></i> ZIP</a>
+ <form method="post" action="{{ url_for('admin.massal_hapus', bid=b.id) }}" class="d-inline" data-konfirmasi="Hapus batch beserta seluruh sertifikatnya?">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="btn btn-sm btn-light border text-danger"><i class="fas fa-trash"></i></button>
+ </form>
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="5" class="text-center text-gray-500 py-4">Belum ada batch. Klik <b>Buat Batch</b> untuk mulai.</td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+</div>
+
+<div class="card shadow-sm"><div class="card-body small text-gray-600">
+ <i class="fas fa-info-circle text-primary mr-1"></i> Setiap baris Excel langsung mendapat <b>nomor sertifikat SF</b> (Tata Naskah Dinas) dan <b>kode verifikasi QR</b>. PDF dibuat otomatis saat diunduh lalu disimpan sebagai cache; tombol <b>ZIP</b> mengumpulkan seluruh PDF dalam satu berkas.
+</div></div>
+{% endblock %}

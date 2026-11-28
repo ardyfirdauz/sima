@@ -1,0 +1,73 @@
+{# SweetAlert2 — dipakai untuk semua notifikasi dan konfirmasi di seluruh halaman. #}
+<link href="{{ url_for('static', filename='vendor/sweetalert2/sweetalert2.min.css') }}" rel="stylesheet">
+<script src="{{ url_for('static', filename='vendor/sweetalert2/sweetalert2.min.js') }}"></script>
+<script>
+(function () {
+  var punyaSwal = typeof Swal !== 'undefined';
+
+  // Pembantu global untuk skrip halaman (notulen, desainer, dll.)
+  window.simaAlert = function (teks, ikon) {
+    if (!punyaSwal) { window.alert(teks); return Promise.resolve(); }
+    return Swal.fire({ icon: ikon || 'info', title: teks, customClass: { popup: 'swal-sima' } });
+  };
+  window.simaKonfirmasi = function (pesan) {
+    if (!punyaSwal) return Promise.resolve(window.confirm(pesan));
+    return Swal.fire({
+      title: pesan, icon: 'warning', showCancelButton: true,
+      confirmButtonText: 'Ya, lanjutkan', cancelButtonText: 'Batal',
+      reverseButtons: true, focusCancel: true, customClass: { popup: 'swal-sima' }
+    }).then(function (hasil) { return hasil.isConfirmed; });
+  };
+
+  if (!punyaSwal) return;
+  document.body.classList.add('swal-aktif');
+
+  var ikon = {
+    success: 'success', sukses: 'success',
+    danger: 'error', error: 'error', gagal: 'error',
+    warning: 'warning', peringatan: 'warning',
+    info: 'info', message: 'info'
+  };
+
+  // Notifikasi flash (Bootstrap alert) tampil sebagai toast SweetAlert.
+  Array.prototype.forEach.call(document.querySelectorAll('.flash-swal'), function (el) {
+    var teks = el.textContent.replace(/\s+/g, ' ').trim();
+    var kat = (el.getAttribute('data-kategori') || 'info').toLowerCase();
+    el.parentNode.removeChild(el);
+    if (!teks) return;
+    Swal.fire({
+      toast: true,
+      position: 'top-end',
+      icon: ikon[kat] || 'info',
+      title: teks,
+      showConfirmButton: false,
+      timer: 5000,
+      timerProgressBar: true,
+      customClass: { popup: 'swal-sima-toast' }
+    });
+  });
+
+  // Semua form dengan data-konfirmasi memakai dialog SweetAlert.
+  document.addEventListener('submit', function (e) {
+    var f = e.target;
+    var pesan = f.getAttribute('data-konfirmasi');
+    if (!pesan || f.getAttribute('data-konfirmasi-setuju') === '1') return;
+    e.preventDefault();
+    Swal.fire({
+      title: pesan,
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Ya, lanjutkan',
+      cancelButtonText: 'Batal',
+      reverseButtons: true,
+      focusCancel: true,
+      customClass: { popup: 'swal-sima' }
+    }).then(function (hasil) {
+      if (hasil.isConfirmed) {
+        f.setAttribute('data-konfirmasi-setuju', '1');
+        if (f.requestSubmit) f.requestSubmit(); else f.submit();
+      }
+    });
+  });
+})();
+</script>

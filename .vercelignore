@@ -1,0 +1,11 @@
+.venv
+instance
+__pycache__
+**/__pycache__
+*.pyc
+*.bat
+run.py
+.vercel
+.env*
+deploy.ps1
+_cadangan_unslop

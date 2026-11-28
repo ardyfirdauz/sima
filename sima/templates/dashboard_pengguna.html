@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge_kategori, badge_status %}
+{% block title %}Dashboard Peserta{% endblock %}
+{% block content %}
+<div class="dash-ruang">
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+ <div>
+ <div class="text-xs font-weight-bold text-primary mb-1">Dashboard Peserta</div>
+ <h1 class="h3 mb-1 text-gray-800">Ringkasan Anda</h1>
+ <div class="small text-gray-600">Ringkasan kehadiran, sertifikat, dan agenda kegiatan Anda.</div>
+ </div>
+ <div class="mt-2 mt-sm-0">
+ <a href="{{ url_for('main.agenda') }}" class="btn btn-sm btn-primary"><i class="fas fa-calendar-alt mr-1"></i> Lihat Agenda</a>
+ <a href="{{ url_for('auth.profil') }}" class="btn btn-sm btn-light border"><i class="fas fa-user mr-1"></i> Profil</a>
+ </div>
+</div>
+
+<div class="row">
+ {% set kartu = [
+ ('Kegiatan diikuti', stat.diikuti),
+ ('Kehadiran tercatat', stat.hadir),
+ ('Sertifikat tersedia', stat.sertifikat),
+ ('Total jam pelajaran', stat.jp),
+ ] %}
+ {% for label, nilai in kartu %}
+ <div class="col-xl-3 col-md-6 mb-3">
+ <div class="card h-100 stat-ringan {{ 'stat-utama' if loop.first else '' }}">
+ <div class="stat-nilai">{{ nilai }}</div>
+ <div class="stat-label">{{ label }}</div>
+ </div>
+ </div>
+ {% endfor %}
+</div>
+
+{% for k in berlangsung %}
+<div class="card shadow mb-4 kartu-live">
+ <div class="card-body d-flex flex-column flex-md-row align-items-md-center">
+ <div class="flex-grow-1 min-w-0">
+ <div class="mb-1"><span class="badge badge-success"><span class="dot-live"></span> Berlangsung</span> {{ badge_kategori(k) }}</div>
+ <h5 class="font-weight-bold text-gray-800 mb-1">{{ k.judul }}</h5>
+ <div class="small text-gray-600">{{ k.mulai|jam }}–{{ k.selesai|jam }} WIB · {{ k.tempat or '-' }}{% if k.ber_jp and k.total_jp %} · <b>{{ k.total_jp }} JP</b>{% endif %}</div>
+ </div>
+ <div class="mt-3 mt-md-0 ml-md-3 text-md-right">
+ {% set p = milik.get(k.id) %}
+ {% if p and p.hadir %}
+ <span class="text-success font-weight-bold"><i class="fas fa-check-circle"></i> Sudah presensi</span>
+ {% else %}
+ <a href="{{ url_for('main.detail', kid=k.id) }}" class="btn btn-success"><i class="fas fa-fingerprint mr-1"></i> Presensi</a>
+ {% endif %}
+ </div>
+ </div>
+</div>
+{% endfor %}
+
+<div class="row">
+ <div class="col-lg-7">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3 d-flex justify-content-between align-items-center">
+ <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-award mr-1"></i> Sertifikat Terbaru</h6>
+ <a href="{{ url_for('main.sertifikat_saya') }}" class="small">Semua &rarr;</a>
+ </div>
+ <div class="list-group list-group-flush">
+ {% for p in sertifikat %}
+ <a href="{{ url_for('main.unduh', pid=p.id) }}" class="list-group-item list-group-item-action small d-flex align-items-center">
+ <i class="fas fa-file-pdf text-danger fa-lg mr-3"></i>
+ <div class="min-w-0 flex-grow-1">
+ <div class="text-truncate font-weight-bold text-gray-800">{{ p.kegiatan.judul }}</div>
+ <div class="text-gray-600">{{ p.nomor_sertifikat }}{% if p.kegiatan.total_jp %} · {{ p.kegiatan.total_jp }} JP{% endif %}</div>
+ </div>
+ <i class="fas fa-download text-gray-400"></i>
+ </a>
+ {% else %}
+ <div class="card-body text-center text-gray-500 small py-4">Belum ada sertifikat. Ikuti kegiatan dan lakukan presensi untuk mendapatkannya.</div>
+ {% endfor %}
+ </div>
+ </div>
+
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-history mr-1"></i> Riwayat Kehadiran</h6></div>
+ <div class="table-responsive">
+ <table class="table table-sm table-hover mb-0">
+ <thead class="thead-light"><tr><th class="pl-3">Kegiatan</th><th class="text-center">Status</th><th class="text-center">Sertifikat</th></tr></thead>
+ <tbody>
+ {% for p in riwayat %}
+ <tr>
+ <td class="pl-3 small">
+ <a href="{{ url_for('main.detail', kid=p.kegiatan_id) }}" class="font-weight-bold text-gray-800">{{ p.kegiatan.judul }}</a>
+ <div class="text-gray-500">{{ p.kegiatan.mulai|tgl }} · {{ badge_kategori(p.kegiatan) }}</div>
+ </td>
+ <td class="text-center">{{ badge_status(p.kegiatan) }}</td>
+ <td class="text-center">
+ {% if p.bisa_unduh %}<a href="{{ url_for('main.unduh', pid=p.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-download"></i> PDF</a>
+ {% elif p.hadir %}<span class="badge badge-success">Hadir</span>
+ {% else %}<span class="text-gray-400 small">—</span>{% endif %}
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="3" class="text-center text-gray-500 py-4">Belum ada kegiatan yang Anda ikuti.</td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ </div>
+ </div>
+
+ <div class="col-lg-5">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3 d-flex justify-content-between align-items-center">
+ <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-clock mr-1"></i> Agenda Mendatang</h6>
+ <a href="{{ url_for('main.agenda', tab='mendatang') }}" class="small">Semua &rarr;</a>
+ </div>
+ <div class="list-group list-group-flush">
+ {% for k in mendatang %}
+ <a href="{{ url_for('main.detail', kid=k.id) }}" class="list-group-item list-group-item-action small">
+ <div class="font-weight-bold text-gray-800">{{ k.judul }}</div>
+ <div class="text-gray-600">{{ k.mulai|hari_tgl }} · {{ k.mulai|jam }} WIB{% if k.tempat %} · {{ k.tempat }}{% endif %}</div>
+ <div class="mt-1">{{ badge_kategori(k) }}{% if milik.get(k.id) and milik.get(k.id).hadir %} <span class="badge badge-success">Hadir</span>{% endif %}</div>
+ </a>
+ {% else %}
+ <div class="card-body text-center text-gray-500 small py-4">Belum ada agenda mendatang untuk Anda.</div>
+ {% endfor %}
+ </div>
+ </div>
+
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-bolt mr-1"></i> Aksi Cepat</h6></div>
+ <div class="card-body">
+ <a href="{{ url_for('main.agenda') }}" class="btn btn-outline-primary btn-block mb-2"><i class="fas fa-calendar-alt mr-1"></i> Lihat &amp; ikuti agenda</a>
+ <a href="{{ url_for('main.sertifikat_saya') }}" class="btn btn-outline-warning btn-block mb-2"><i class="fas fa-certificate mr-1"></i> Sertifikat saya</a>
+ <a href="{{ url_for('auth.profil') }}" class="btn btn-outline-secondary btn-block mb-0"><i class="fas fa-user-edit mr-1"></i> Perbarui profil</a>
+ <p class="small text-muted mt-3 mb-0"><i class="fas fa-info-circle"></i> Lengkapi data diri agar sertifikat tercetak dengan benar.</p>
+ </div>
+ </div>
+ </div>
+</div>
+</div>
+{% endblock %}

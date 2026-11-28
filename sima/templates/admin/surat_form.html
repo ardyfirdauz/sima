@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% block title %}Surat Pengantar · {{ k.judul }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.kegiatan_detail', kid=k.id) }}" class="small">&larr; {{ k.judul }}</a>
+<h1 class="h3 mt-2 mb-1 text-gray-800">Buat Surat Pengantar Sertifikat</h1>
+<p class="small text-gray-600 mb-4">Akumulasi <b>{{ hadir }}</b> sertifikat peserta hadir{% if k.status != 'selesai' %} (nomor sertifikat terbit setelah kegiatan selesai){% endif %}. Hasil berupa <b>DOCX</b> siap diunggah ke Srikandi, dengan penomoran Surat Pengantar (<b>SP</b>) sesuai <b>Tata Naskah Dinas</b>.</p>
+
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row">
+ <div class="col-lg-8">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">1. Cara membuat</h6></div>
+ <div class="card-body">
+ <div class="custom-control custom-radio mb-2">
+ <input type="radio" id="sOnline" name="sumber" value="online" class="custom-control-input" checked>
+ <label class="custom-control-label" for="sOnline"><b>Buat online</b> — format Surat Pengantar naskah dinas + lampiran daftar sertifikat.</label>
+ </div>
+ <div class="custom-control custom-radio">
+ <input type="radio" id="sWord" name="sumber" value="word" class="custom-control-input">
+ <label class="custom-control-label" for="sWord"><b>Unggah templat Word (.docx)</b> sesuai format Srikandi instansi; aplikasi mengisi parameter <code>${…}</code>.</label>
+ </div>
+ <div id="grpWord" class="mt-3" hidden>
+ <input type="file" name="templat" accept=".docx" class="form-control-file">
+ <small class="text-muted d-block mt-1">Belum punya? <a href="{{ url_for('admin.surat_templat_contoh') }}"><i class="fas fa-file-word"></i> Unduh templat contoh</a>.
+ Letakkan <code>${daftar_sertifikat}</code> sendirian dalam satu paragraf untuk menyisipkan tabel daftar sertifikat.</small>
+ </div>
+ </div>
+ </div>
+
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">2. Isi surat</h6></div>
+ <div class="card-body">
+ <div class="form-row">
+ <div class="form-group col-md-4"><label>Tanggal surat</label><input type="date" name="tanggal" value="{{ hari_ini }}" class="form-control" required></div>
+ <div class="form-group col-md-4"><label>Sifat</label>
+ <select name="sifat" class="custom-select">{% for s in ['Biasa', 'Penting', 'Segera', 'Rahasia'] %}<option>{{ s }}</option>{% endfor %}</select></div>
+ <div class="form-group col-md-4"><label>Kode klasifikasi <code>{K}</code></label><input name="klasifikasi" value="{{ klasifikasi }}" class="form-control text-monospace"></div>
+ </div>
+ <div class="form-group"><label>Hal</label><input name="hal" value="Penyampaian Sertifikat {{ k.judul_berkategori }}" class="form-control" required maxlength="255"></div>
+ <div class="form-group"><label>Tujuan <span class="text-muted">(tanpa "Yth." — sudah otomatis)</span></label><input name="tujuan" class="form-control" required placeholder="Sekretaris Jenderal / Para Peserta" maxlength="255"></div>
+ <div class="form-group"><label>Keterangan (kolom tabel surat pengantar)</label>
+ <input name="isi" class="form-control" value="Disampaikan dengan hormat untuk diketahui dan dipergunakan sebagaimana mestinya."></div>
+ <div class="form-row">
+ <div class="form-group col-md-5"><label>Nama penandatangan</label><input name="ttd_nama" value="{{ k.ttd_nama or '' }}" class="form-control"></div>
+ <div class="form-group col-md-4"><label>Jabatan</label><input name="ttd_jabatan" value="{{ k.ttd_jabatan or '' }}" class="form-control"></div>
+ <div class="form-group col-md-3"><label>NIP</label><input name="ttd_nip" value="{{ k.ttd_nip or '' }}" class="form-control"></div>
+ </div>
+ <div class="form-group mb-0"><label>Tembusan (satu per baris)</label><textarea name="tembusan" rows="2" class="form-control"></textarea></div>
+ </div>
+ </div>
+ </div>
+
+ <div class="col-lg-4">
+ <div class="card shadow mb-4 border-left-info">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-info">3. Penomoran Surat Pengantar (SP)</h6></div>
+ <div class="card-body small">
+ <p class="text-gray-700 mb-3">Format aktif <code class="text-monospace">{{ pengaturan('format_nomor_surat') }}</code><br>Contoh: <b class="text-monospace">{{ contoh_nomor }}</b></p>
+ <div class="custom-control custom-radio mb-3">
+ <input type="radio" id="mSrikandi" name="mode_nomor" value="srikandi" class="custom-control-input" checked>
+ <label class="custom-control-label" for="mSrikandi"><b>Otomatis oleh Srikandi</b><br>Dokumen memuat <code>${nomor_naskah}</code> yang diisi Srikandi. Catat nomornya kembali di aplikasi.</label>
+ </div>
+ <div class="custom-control custom-radio mb-3">
+ <input type="radio" id="mApp" name="mode_nomor" value="aplikasi" class="custom-control-input">
+ <label class="custom-control-label" for="mApp"><b>Nomor dari aplikasi</b><br>Dibuat otomatis sesuai formula di Pengaturan; registrasikan sebagai nomor manual di Srikandi.</label>
+ </div>
+ <div class="custom-control custom-radio">
+ <input type="radio" id="mManual" name="mode_nomor" value="manual" class="custom-control-input">
+ <label class="custom-control-label" for="mManual"><b>Nomor manual</b><br>Ketik nomor SP sendiri sesuai format Tata Naskah Dinas; langsung tercetak di DOCX.</label>
+ </div>
+ <div id="grpManual" class="mt-3" hidden>
+ <label class="font-weight-bold small">Nomor surat manual <span class="text-danger">*</span></label>
+ <input name="nomor_manual" class="form-control form-control-sm text-monospace" maxlength="120" placeholder="{{ contoh_nomor }}">
+ <small class="text-muted d-block mt-1">Wajib mengikuti struktur <code>{{ pengaturan('format_nomor_surat') }}</code>. Contoh: <b>{{ contoh_nomor }}</b></small>
+ </div>
+ </div>
+ </div>
+ <button class="btn btn-primary btn-block"><i class="fas fa-file-word mr-1"></i> Buat Surat Pengantar</button>
+ <details class="card card-body shadow-sm mt-3 small">
+ <summary class="font-weight-bold">Parameter templat Word</summary>
+ <ul class="pl-3 mt-2 mb-0">{% for kunci, ket in parameter.items() %}<li><code>{{ kunci }}</code> – {{ ket }}</li>{% endfor %}</ul>
+ </details>
+ </div>
+</div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+$('input[name=sumber]').on('change', function () { $('#grpWord').attr('hidden', this.value !== 'word'); });
+function aturNomor() { $('#grpManual').attr('hidden', $('input[name=mode_nomor]:checked').val() !== 'manual'); }
+$('input[name=mode_nomor]').on('change', aturNomor); aturNomor();
+</script>
+{% endblock %}

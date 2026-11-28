@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Ubah' if k.id else 'Buat' }} Kegiatan{% endblock %}
+{% macro nilai(field, default='') -%}{{ f.get(field, default) if f else default }}{%- endmacro %}
+{% block content %}
+<a href="{{ url_for('admin.kegiatan_list') }}" class="small">&larr; Kelola Kegiatan</a>
+<h1 class="h3 mb-4 text-gray-800">{{ 'Ubah' if k.id else 'Buat' }} Kegiatan</h1>
+<form method="post" enctype="multipart/form-data">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row">
+ <div class="col-lg-8">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-info-circle mr-1"></i> Informasi Kegiatan</h6></div>
+ <div class="card-body">
+ <div class="form-group"><label>Judul kegiatan *</label>
+ <input name="judul" class="form-control" required value="{{ nilai('judul', k.judul or '') }}"></div>
+ <div class="form-row">
+ <div class="form-group col-md-6"><label>Kategori *</label>
+ <select name="kategori" id="kategori" class="custom-select">
+ {% for key, i in KATEGORI.items() %}
+ <option value="{{ key }}" data-jp="{{ 1 if i.jp else 0 }}" {{ 'selected' if nilai('kategori', k.kategori) == key }}>{{ i.label }}</option>
+ {% endfor %}
+ </select></div>
+ <div class="form-group col-md-6"><label>Mode *</label>
+ <select name="mode" class="custom-select">
+ {% for key, l in [('offline','Luring (tatap muka)'), ('online','Daring (online)'), ('hybrid','Hybrid')] %}
+ <option value="{{ key }}" {{ 'selected' if nilai('mode', k.mode) == key }}>{{ l }}</option>
+ {% endfor %}
+ </select></div>
+ <div class="form-group col-md-6"><label>Mulai *</label>
+ <input type="datetime-local" name="mulai" class="form-control" required value="{{ nilai('mulai', k.mulai.strftime('%Y-%m-%dT%H:%M') if k.mulai else '') }}"></div>
+ <div class="form-group col-md-6"><label>Selesai *</label>
+ <input type="datetime-local" name="selesai" class="form-control" required value="{{ nilai('selesai', k.selesai.strftime('%Y-%m-%dT%H:%M') if k.selesai else '') }}"></div>
+ <div class="form-group col-md-6"><label>Tempat / Platform</label>
+ <input name="tempat" class="form-control" value="{{ nilai('tempat', k.tempat or '') }}" placeholder="Aula Utama / Zoom Meeting"></div>
+ <div class="form-group col-md-6"><label>Tautan pertemuan daring</label>
+ <input name="tautan" type="url" class="form-control" value="{{ nilai('tautan', k.tautan or '') }}" placeholder="https://"></div>
+ </div>
+ <div class="form-group"><label>Deskripsi</label>
+ <textarea name="deskripsi" rows="3" class="form-control">{{ nilai('deskripsi', k.deskripsi or '') }}</textarea></div>
+ <div class="form-group mb-0" id="grupJP">
+ <label>Jumlah JP (bila tidak merinci materi)</label>
+ <input type="number" min="0" max="500" name="jp_manual" class="form-control" style="max-width:160px" value="{{ nilai('jp_manual', k.jp_manual or '') }}">
+ <small class="text-muted">Rincian materi & JP per materi dapat ditambahkan setelah kegiatan disimpan; total JP dihitung otomatis.</small>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="col-lg-4">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-certificate mr-1"></i> Sertifikat</h6></div>
+ <div class="card-body">
+ {% set tpl_id = nilai('template_id', k.template_id)|string %}
+ <div class="form-group"><label>Desain sertifikat</label>
+ <select name="template_id" class="custom-select">
+ <option value="" {{ 'selected' if tpl_id in ('', 'None') }}>Layout bawaan Instansi</option>
+ {% for t in templates %}<option value="{{ t.id }}" {{ 'selected' if tpl_id == (t.id|string) }}>{{ t.nama }}</option>{% endfor %}
+ </select>
+ <small class="text-muted">Desain dibuat di menu Desain Sertifikat.</small>
+ </div>
+ <div class="form-group"><label>Nama penandatangan</label><input name="ttd_nama" class="form-control" value="{{ nilai('ttd_nama', k.ttd_nama or '') }}"></div>
+ <div class="form-group"><label>Jabatan penandatangan</label><input name="ttd_jabatan" class="form-control" value="{{ nilai('ttd_jabatan', k.ttd_jabatan or '') }}"></div>
+ <div class="form-group"><label>NIP penandatangan</label><input name="ttd_nip" inputmode="numeric" class="form-control" value="{{ nilai('ttd_nip', k.ttd_nip or '') }}"></div>
+ <div class="form-group mb-0"><label>Penyelenggara</label><input name="penyelenggara" class="form-control" maxlength="200" value="{{ nilai('penyelenggara', k.penyelenggara or '') }}" placeholder="{{ pengaturan('unit_kerja') }}">
+ <small class="text-muted">Dicetak: "yang diselenggarakan oleh …". Kosong = unit kerja di Pengaturan.</small></div>
+ </div>
+ </div>
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-image mr-1"></i> Flyer / Poster Kegiatan</h6></div>
+ <div class="card-body">
+ {% if k.flyer %}
+ <div class="text-center mb-2"><img src="{{ url_for('main.flyer', kid=k.id) }}?v={{ k.flyer }}" alt="Flyer saat ini" class="flyer-pratinjau"></div>
+ <div class="custom-control custom-checkbox mb-2">
+ <input type="checkbox" class="custom-control-input" id="hapusFlyer" name="hapus_flyer" value="1">
+ <label class="custom-control-label small font-weight-normal" for="hapusFlyer">Hapus flyer ini</label>
+ </div>
+ {% endif %}
+ <input type="file" name="flyer" id="inputFlyer" class="form-control-file" accept="image/png,image/jpeg,image/webp">
+ <div class="text-center mt-2"><img id="pratinjauFlyer" class="flyer-pratinjau" alt="" hidden></div>
+ <small class="text-muted d-block mt-1">PNG/JPG/WEBP, mis. flyer webinar atau undangan rapat. Ditampilkan di <b>halaman absensi</b> peserta.
+ {% if k.flyer %}Pilih berkas baru untuk mengganti.{% endif %}</small>
+ </div>
+ </div>
+ {% set publik = (f.get('tampil_publik') if f else (k.tampil_publik is none or k.tampil_publik)) %}
+ <div class="card shadow mb-4"><div class="card-body py-3">
+ <div class="custom-control custom-switch">
+ <input type="checkbox" class="custom-control-input" id="tampilPublik" name="tampil_publik" value="1" {{ 'checked' if publik }}>
+ <label class="custom-control-label font-weight-bold" for="tampilPublik"><i class="fas fa-globe-asia text-primary"></i> Tampil di halaman publik</label>
+ </div>
+ <small class="text-muted d-block mt-1">Muncul di halaman depan saat jadwalnya hari ini atau besok
+ {% if pengaturan('publik_tampil_agenda') != '1' %}<span class="text-warning">(saat ini dimatikan di Pengaturan)</span>{% endif %}.
+ Tautan absensi tetap bisa dibagikan langsung.</small>
+ </div></div>
+ <button class="btn btn-primary btn-block"><i class="fas fa-save mr-1"></i> Simpan Kegiatan</button>
+ <a href="{{ url_for('admin.kegiatan_detail', kid=k.id) if k.id else url_for('admin.kegiatan_list') }}" class="btn btn-light btn-block border">Batal</a>
+ </div>
+</div>
+</form>
+{% endblock %}
+{% block scripts %}
+<script>
+ function aturJP() { var o = $('#kategori option:selected'); $('#grupJP').toggle(o.data('jp') == 1); }
+ $('#kategori').on('change', aturJP); aturJP();
+ $('#inputFlyer').on('change', function () {
+ var img = document.getElementById('pratinjauFlyer');
+ if (this.files && this.files[0]) { img.src = URL.createObjectURL(this.files[0]); img.hidden = false; }
+ else { img.hidden = true; }
+ });
+</script>
+{% endblock %}

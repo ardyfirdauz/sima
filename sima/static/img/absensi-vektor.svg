@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 176 210" role="img" aria-label="Ilustrasi formulir absensi">
+  <!-- Lembar absen / clipboard -->
+  <rect x="12" y="8" width="152" height="168" rx="10" fill="#ffffff" stroke="#e3efe7" stroke-width="2"/>
+  <rect x="12" y="28" width="152" height="14" rx="7" fill="#e2e8f0"/>
+  <rect x="12" y="48" width="152" height="8" rx="4" fill="#f4faf6"/>
+  <!-- Baris daftar pada lembar -->
+  <g stroke="#aeb5c1" stroke-linecap="round" stroke-width="2">
+    <line x1="36" y1="58" x2="140" y2="58"/>
+    <line x1="36" y1="74" x2="128" y2="74"/>
+    <line x1="36" y1="90" x2="140" y2="90"/>
+    <line x1="36" y1="106" x2="116" y2="106"/>
+  </g>
+  <!-- Petugas berdiri dengan lembar -->
+  <circle cx="88" cy="146" r="13" fill="#475569"/>
+  <path d="M75 158 c3 -4 9 -4 12 0" stroke="#475569" stroke-width="2" fill="none" stroke-linecap="round"/>
+  <rect x="68" y="112" width="22" height="34" rx="4" fill="#64748b"/>
+  <!-- Kotak kanan: sidik jari & centang -->
+  <rect x="114" y="44" width="38" height="38" rx="6" fill="#334155"/>
+  <path d="M126 52 l5 5 9 -9" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Geometri pita/klip -->
+  <rect x="148" y="28" width="8" height="8" rx="2" fill="#6b7280" opacity=".7"/>
+  <rect x="60" y="34" width="8" height="4" rx="2" fill="#6b7280" opacity=".7"/>
+  <circle cx="158" cy="160" r="5" fill="#475569" opacity=".6"/>
+  <circle cx="22" y="170" r="4" fill="#6b7280" opacity=".6"/>
+</svg>

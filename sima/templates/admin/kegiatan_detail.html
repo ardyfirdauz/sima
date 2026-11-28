@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% block title %}{{ k.judul }}{% endblock %}
+{% block head %}<link href="{{ url_for('static', filename='css/kegiatan-detail.css') }}" rel="stylesheet">{% endblock %}
+{% block content %}
+{%- set jml_peserta = peserta|length -%}
+{%- set persen_hadir = ((k.jumlah_hadir / jml_peserta * 100) if jml_peserta else 0)|round|int -%}
+{%- set status_label = {'berlangsung': 'Berlangsung', 'mendatang': 'Mendatang'}.get(k.status, 'Selesai') -%}
+<div class="kd">
+
+ <a href="{{ url_for('admin.kegiatan_list') }}" class="kd-back"><i class="fas fa-arrow-left"></i> Kelola kegiatan</a>
+
+ <header class="kd-head">
+ <div class="kd-head-teks">
+ <div class="kd-meta">
+ <span class="kd-tag">{{ k.info_kategori.label }}</span>
+ <span class="kd-status kd-status--{{ k.status or 'selesai' }}"><span class="kd-dot"></span>{{ status_label }}</span>
+ </div>
+ <h1 class="kd-judul">{{ k.judul }}</h1>
+ <p class="kd-sub">{{ k.mulai|tgl }} <span class="kd-sep">·</span> <span class="kd-angka">{{ k.mulai|jam }}–{{ k.selesai|jam }}</span> WIB <span class="kd-sep">·</span> {{ k.tempat or '-' }}</p>
+ </div>
+ <div class="kd-aksi">
+ <a href="{{ url_for('main.absensi', kid=k.slug) }}" target="_blank" rel="noopener" class="kd-btn" title="Tautan absensi publik"><i class="fas fa-link"></i> Form absensi</a>
+ <a href="{{ url_for('notulen.baru', kegiatan=k.id) }}" class="kd-btn"><i class="fas fa-file-signature"></i> Notulen</a>
+ <a href="{{ url_for('admin.surat_baru', kid=k.id) }}" class="kd-btn"><i class="fas fa-envelope-open-text"></i> Surat pengantar</a>
+ <a href="{{ url_for('admin.kegiatan_form', kid=k.id) }}" class="kd-btn"><i class="fas fa-pen"></i> Ubah</a>
+ {% if k.status == 'selesai' %}
+ <form method="post" action="{{ url_for('admin.terbitkan_semua', kid=k.id) }}">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="kd-btn kd-btn--utama"><i class="fas fa-certificate"></i> Terbitkan sertifikat</button>
+ </form>
+ {% endif %}
+ </div>
+ </header>
+
+ <section class="kd-stat" aria-label="Ringkasan">
+ <div class="kd-kartu kd-stat-item">
+ <div class="kd-stat-label">Terdaftar</div>
+ <div class="kd-stat-angka">{{ jml_peserta }}</div>
+ <div class="kd-stat-ket">peserta</div>
+ </div>
+ <div class="kd-kartu kd-stat-item">
+ <div class="kd-stat-label">Hadir</div>
+ <div class="kd-stat-angka">{{ k.jumlah_hadir }}</div>
+ <div class="kd-stat-ket">dari {{ jml_peserta }} terdaftar</div>
+ </div>
+ <div class="kd-kartu kd-stat-item">
+ <div class="kd-stat-label">Total JP</div>
+ <div class="kd-stat-angka">{{ k.total_jp if k.ber_jp else '—' }}</div>
+ <div class="kd-stat-ket">{{ 'jam pelajaran' if k.ber_jp else 'Tidak dipakai untuk kategori ' ~ k.info_kategori.label }}</div>
+ </div>
+ </section>
+
+ <div class="kd-grid">
+ <div class="kd-kolom">
+
+ {# ---------- Peserta & kehadiran ---------- #}
+ <section class="kd-kartu">
+ <div class="kd-kartu-kepala">
+ <h2 class="kd-kartu-judul">Peserta &amp; kehadiran</h2>
+ <span class="kd-meta-teks">{{ jml_peserta }} terdaftar</span>
+ </div>
+
+ <div class="kd-blok">
+ <form method="post" action="{{ url_for('admin.impor_excel', kid=k.id) }}" enctype="multipart/form-data" class="kd-baris">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <label class="kd-berkas">
+ <i class="fas fa-file-excel"></i>
+ <input type="file" name="berkas" accept=".xlsx" required>
+ </label>
+ <button class="kd-btn"><i class="fas fa-upload"></i> Impor Excel</button>
+ <a href="{{ url_for('admin.templat_peserta') }}" class="kd-tautan"><i class="fas fa-download"></i> Unduh templat</a>
+ </form>
+ </div>
+
+ <div class="kd-blok">
+ <form method="post" action="{{ url_for('admin.peserta_tambah', kid=k.id) }}" class="kd-baris">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <input name="email" class="kd-input kd-isi" placeholder="Email atau NIP akun peserta" required aria-label="Email atau NIP akun peserta">
+ <label class="kd-cek"><input type="checkbox" name="hadir" value="1"> Tandai hadir</label>
+ <button class="kd-btn kd-btn--isi"><i class="fas fa-user-plus"></i> Tambah</button>
+ </form>
+ </div>
+
+ <div class="kd-blok">
+ <form method="get" class="kd-baris" role="search">
+ <div class="kd-cari kd-isi">
+ <i class="fas fa-search"></i>
+ <input type="search" name="q" value="{{ q }}" class="kd-input" placeholder="Cari nama, NIP atau instansi" aria-label="Cari peserta">
+ </div>
+ <button class="kd-btn">Cari</button>
+ {% if q %}<a href="{{ url_for('admin.kegiatan_detail', kid=k.id) }}" class="kd-tautan">Reset</a>{% endif %}
+ </form>
+ </div>
+
+ <div class="kd-tabel-wadah">
+ <table class="kd-tabel">
+ <thead><tr><th>Nama</th><th>Kehadiran</th><th>Sertifikat</th><th><span class="sr-only">Aksi</span></th></tr></thead>
+ <tbody>
+ {% for p in pag.items %}
+ <tr>
+ <td>
+ <div class="kd-nama">{{ p.user.nama }}
+ {% if not p.user.aktif %}<span class="kd-tag kd-tag--kecil" title="Belum aktivasi akun">tamu</span>{% endif %}</div>
+ <div class="kd-nama-sub">{{ p.user.jabatan or p.user.instansi or p.user.email }}
+ <span class="kd-redup">· {{ {'absensi': 'absensi publik', 'excel': 'impor Excel', 'manual': 'manual', 'mandiri': 'daftar sendiri'}.get(p.sumber or 'mandiri') }}</span></div>
+ </td>
+ <td>
+ <form method="post" action="{{ url_for('admin.toggle_hadir', pid=p.id) }}">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="kd-hadir {{ 'kd-hadir--ya' if p.hadir }}" {{ 'disabled' if p.nomor_sertifikat }}>
+ <i class="fas {{ 'fa-check' if p.hadir else 'fa-minus' }}"></i>
+ {% if p.hadir %}Hadir <span class="kd-angka">{{ p.waktu_hadir|jam }}</span>{% else %}Belum{% endif %}
+ </button>
+ </form>
+ </td>
+ <td>
+ {% if p.nomor_sertifikat %}
+ <a href="{{ url_for('main.unduh', pid=p.id) }}" class="kd-sertif"><i class="fas fa-file-pdf"></i> <span class="kd-angka">{{ p.nomor_sertifikat }}</span></a>
+ <form method="post" action="{{ url_for('admin.kirim_notifikasi', pid=p.id) }}" title="Kirim ulang email pemberitahuan sertifikat">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="kd-tautan kd-tautan--kecil"><i class="fas fa-envelope"></i> Kirim notifikasi</button>
+ </form>
+ {% else %}<span class="kd-redup">—</span>{% endif %}
+ </td>
+ <td class="kd-kanan">
+ {% if not p.nomor_sertifikat %}
+ <form method="post" action="{{ url_for('admin.peserta_hapus', pid=p.id) }}" data-konfirmasi="Hapus peserta dari kegiatan ini?">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="kd-ikon-btn kd-ikon-btn--bahaya" title="Hapus peserta" aria-label="Hapus {{ p.user.nama }}"><i class="fas fa-trash"></i></button>
+ </form>
+ {% endif %}
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="4">
+ <div class="kd-kosong">
+ <i class="fas fa-user-friends"></i>
+ {% if q %}
+ <div class="kd-kosong-judul">Tidak ada peserta yang cocok</div>
+ <div class="kd-kosong-teks">Coba kata kunci lain atau reset pencarian</div>
+ {% else %}
+ <div class="kd-kosong-judul">Belum ada peserta</div>
+ <div class="kd-kosong-teks">Peserta mendaftar sendiri setelah masuk, atau tambahkan lewat email dan NIP di atas</div>
+ {% endif %}
+ </div>
+ </td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+
+ {% if pag.pages > 1 %}
+ <div class="kd-kartu-kaki">
+ <div class="kd-meta-teks">Peserta <span class="kd-angka">{{ (pag.page - 1) * 10 + 1 }}–{{ (pag.page - 1) * 10 + pag.items|length }}</span> dari <span class="kd-angka">{{ pag.total }}</span></div>
+ <nav aria-label="Navigasi peserta"><ul class="kd-halaman">
+ <li><a class="{{ 'nonaktif' if not pag.has_prev }}" href="{{ url_for('admin.kegiatan_detail', kid=k.id, q=q or None, halaman=pag.prev_num or 1) }}">Sebelumnya</a></li>
+ {% for n in range(hal_awal, hal_akhir + 1) %}
+ <li><a class="{{ 'aktif' if n == pag.page }}" {{ 'aria-current=page' if n == pag.page }} href="{{ url_for('admin.kegiatan_detail', kid=k.id, q=q or None, halaman=n) }}">{{ n }}</a></li>
+ {% endfor %}
+ <li><a class="{{ 'nonaktif' if not pag.has_next }}" href="{{ url_for('admin.kegiatan_detail', kid=k.id, q=q or None, halaman=pag.next_num or pag.page) }}">Berikutnya</a></li>
+ </ul></nav>
+ </div>
+ {% endif %}
+ </section>
+
+ {# ---------- Materi & JP ---------- #}
+ <section class="kd-kartu" id="materi">
+ <div class="kd-kartu-kepala"><h2 class="kd-kartu-judul">Materi &amp; jam pelajaran</h2>
+ {% if k.ber_jp %}<span class="kd-meta-teks"><span class="kd-angka">{{ k.total_jp }}</span> JP</span>{% endif %}</div>
+ {% if k.ber_jp %}
+ <ul class="kd-daftar">
+ {% for m in k.materi %}
+ <li>
+ <div class="kd-isi"><div class="kd-nama">{{ m.judul }}</div><div class="kd-nama-sub">{{ m.narasumber or '-' }}</div></div>
+ <span class="kd-angka kd-meta-teks">{{ m.jp }} JP</span>
+ <form method="post" action="{{ url_for('admin.materi_hapus', mid=m.id) }}" data-konfirmasi="Hapus materi?">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="kd-ikon-btn kd-ikon-btn--bahaya" title="Hapus materi" aria-label="Hapus materi {{ m.judul }}"><i class="fas fa-times"></i></button>
+ </form>
+ </li>
+ {% else %}
+ <li class="kd-meta-teks">Belum ada materi{% if k.jp_manual %}, memakai JP manual: {{ k.jp_manual }} JP{% endif %}</li>
+ {% endfor %}
+ <li class="kd-daftar-total"><span>Total</span><span class="kd-angka">{{ k.total_jp }} JP</span></li>
+ </ul>
+ <div class="kd-blok kd-blok--akhir">
+ <form method="post" action="{{ url_for('admin.materi_tambah', kid=k.id) }}" class="kd-form-materi">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <input name="judul" class="kd-input" placeholder="Judul materi" required aria-label="Judul materi">
+ <div class="kd-baris">
+ <input name="narasumber" class="kd-input kd-isi" placeholder="Narasumber" aria-label="Narasumber">
+ <input name="jp" type="number" min="1" max="100" value="2" class="kd-input kd-input--jp" title="JP" aria-label="Jumlah JP">
+ <button class="kd-btn kd-btn--isi"><i class="fas fa-plus"></i> Tambah materi</button>
+ </div>
+ </form>
+ </div>
+ {% else %}
+ <p class="kd-catatan">Kategori <strong>{{ k.info_kategori.label }}</strong> tidak memakai jam pelajaran. Ubah kategori ke Diklat, Bimtek, Seminar, Webinar atau Workshop untuk mengatur materi dan JP.</p>
+ {% endif %}
+ </section>
+ </div>
+
+ <aside class="kd-kolom">
+
+ {# ---------- Kode presensi ---------- #}
+ <section class="kd-kartu kd-presensi">
+ <div class="kd-kartu-kepala"><h2 class="kd-kartu-judul">Kode presensi</h2></div>
+ <div class="kd-presensi-isi">
+ <div class="kd-kode-baris">
+ <div class="kd-kode" aria-label="Kode presensi {{ k.kode_presensi }}">
+ {% for c in k.kode_presensi %}<span>{{ c }}</span>{% endfor %}
+ </div>
+ <button type="button" class="kd-ikon-btn kd-salin" data-salin="{{ k.kode_presensi }}" title="Salin kode" aria-label="Salin kode presensi">
+ <i class="far fa-copy"></i><span class="kd-salin-ok" aria-live="polite"></span>
+ </button>
+ </div>
+ <a href="{{ url_for('main.absensi_qrcode', kid=k.id) }}?v={{ k.kode_presensi }}" target="_blank" rel="noopener" class="kd-qr" title="Buka QR ukuran penuh">
+ <img src="{{ url_for('main.absensi_qrcode', kid=k.id) }}?v={{ k.kode_presensi }}" alt="QR kode presensi" width="168" height="168">
+ </a>
+ <p class="kd-meta-teks">Pindai untuk membuka halaman absensi kegiatan ini</p>
+ </div>
+ <div class="kd-sobek" aria-hidden="true"></div>
+ <div class="kd-presensi-aksi">
+ <a href="{{ url_for('main.absensi', kid=k.slug) }}" target="_blank" rel="noopener" class="kd-tautan"><i class="fas fa-external-link-alt"></i> Buka halaman absensi</a>
+ <form method="post" action="{{ url_for('admin.kode_baru', kid=k.id) }}">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="kd-tautan"><i class="fas fa-redo"></i> Buat kode baru</button>
+ </form>
+ </div>
+ </section>
+
+ {% if k.flyer %}
+ <section class="kd-kartu">
+ <div class="kd-kartu-kepala">
+ <h2 class="kd-kartu-judul">Flyer kegiatan</h2>
+ <a href="{{ url_for('admin.kegiatan_form', kid=k.id) }}" class="kd-tautan">Ganti</a>
+ </div>
+ <div class="kd-blok kd-blok--akhir kd-tengah"><img src="{{ url_for('main.flyer', kid=k.id) }}?v={{ k.flyer }}" alt="Flyer {{ k.judul }}" class="flyer-pratinjau"></div>
+ </section>
+ {% endif %}
+
+ {# ---------- Kehadiran ---------- #}
+ <section class="kd-kartu">
+ <div class="kd-kartu-kepala"><h2 class="kd-kartu-judul">Kehadiran</h2>
+ {% if jml_peserta %}<span class="kd-meta-teks">arahkan kursor ke titik</span>{% endif %}</div>
+ <div class="kd-blok kd-blok--akhir">
+ <div class="kd-hadir-ringkas">
+ <span class="kd-hadir-persen">{{ persen_hadir }}%</span>
+ <span class="kd-meta-teks"><span class="kd-angka">{{ k.jumlah_hadir }}</span> dari <span class="kd-angka">{{ jml_peserta }}</span> peserta hadir</span>
+ </div>
+ <div class="kd-progres" role="progressbar" aria-valuenow="{{ persen_hadir }}" aria-valuemin="0" aria-valuemax="100" aria-label="Persentase hadir">
+ <span style="width: {{ persen_hadir }}%"></span>
+ </div>
+ {% if jml_peserta %}
+ <div class="kd-titik">
+ {% for p in peserta[:80] %}
+ <span class="{{ 'ya' if p.hadir }}" tabindex="0" data-vektor-tip="{{ p.user.nama }} — {{ ('hadir ' ~ (p.waktu_hadir|jam)) if p.hadir else 'belum hadir' }}"></span>
+ {% endfor %}
+ </div>
+ {% if jml_peserta > 80 %}<div class="kd-meta-teks">+{{ jml_peserta - 80 }} peserta lain</div>{% endif %}
+ <div class="kd-legenda"><span><i class="ya"></i>Hadir</span><span><i></i>Belum hadir</span></div>
+ {% else %}
+ <p class="kd-meta-teks kd-ruang-atas">Setiap peserta tampil sebagai satu titik di sini setelah ada yang terdaftar</p>
+ {% endif %}
+ </div>
+ </section>
+
+ {% if not k.pendaftaran|selectattr('nomor_sertifikat')|list %}
+ <section class="kd-kartu kd-hapus">
+ <div>
+ <div class="kd-nama">Hapus kegiatan</div>
+ <div class="kd-nama-sub">Bisa dihapus selama belum ada sertifikat yang terbit</div>
+ </div>
+ <form method="post" action="{{ url_for('admin.kegiatan_hapus', kid=k.id) }}" data-konfirmasi="Hapus kegiatan ini?">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="kd-btn kd-btn--bahaya"><i class="fas fa-trash"></i> Hapus</button>
+ </form>
+ </section>
+ {% endif %}
+ </aside>
+ </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.querySelectorAll('.kd-salin').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var teks = b.getAttribute('data-salin');
+    var ikon = b.querySelector('i'), info = b.querySelector('.kd-salin-ok');
+    var selesai = function () {
+      b.classList.add('tersalin'); b.title = 'Tersalin'; ikon.className = 'fas fa-check'; info.textContent = 'Kode tersalin';
+      setTimeout(function () { b.classList.remove('tersalin'); b.title = 'Salin kode'; ikon.className = 'far fa-copy'; info.textContent = ''; }, 1600);
+    };
+    var cadangan = function () {
+      var t = document.createElement('textarea'); t.value = teks; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+      document.body.appendChild(t); t.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      t.remove(); if (ok) selesai();
+    };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(teks).then(selesai, cadangan);
+    } else { cadangan(); }
+  });
+});
+</script>
+{% endblock %}

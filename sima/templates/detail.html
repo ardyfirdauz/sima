@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge_kategori, badge_status, ikon_mode %}
+{% block title %}{{ k.judul }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('main.agenda') }}" class="small">&larr; Agenda</a>
+<div class="row mt-2">
+ <div class="col-lg-8">
+ <div class="card shadow mb-4">
+ <div class="card-body">
+ <div class="mb-2">{{ badge_kategori(k) }} {{ badge_status(k) }}</div>
+ <h1 class="h4 font-weight-bold text-gray-800">{{ k.judul }}</h1>
+ {% if k.deskripsi %}<p class="text-gray-700" style="white-space:pre-line">{{ k.deskripsi }}</p>{% endif %}
+ <div class="row small mt-3">
+ <div class="col-sm-6 mb-2"><i class="far fa-calendar text-primary mr-1"></i> {{ k.mulai|tgl }}{% if k.mulai.date() != k.selesai.date() %} – {{ k.selesai|tgl }}{% endif %}</div>
+ <div class="col-sm-6 mb-2"><i class="far fa-clock text-primary mr-1"></i> {{ k.mulai|jam }} – {{ k.selesai|jam }} WIB</div>
+ <div class="col-sm-6 mb-2">{{ ikon_mode(k) }} {{ {'online': 'Daring', 'offline': 'Luring', 'hybrid': 'Hybrid'}[k.mode] }}{% if k.tempat %} · {{ k.tempat }}{% endif %}</div>
+ {% if k.ber_jp %}<div class="col-sm-6 mb-2"><i class="fas fa-hourglass-half text-warning mr-1"></i> <b>{{ k.total_jp }} JP</b> (Jam Pelajaran)</div>{% endif %}
+ </div>
+ {% if k.tautan and k.status != 'selesai' and p %}
+ <a href="{{ k.tautan }}" target="_blank" rel="noopener" class="btn btn-danger btn-sm mt-2"><i class="fas fa-video mr-1"></i> Gabung pertemuan daring</a>
+ {% endif %}
+ </div>
+ </div>
+
+ {% if k.ber_jp and k.materi %}
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-book-open mr-1"></i> Materi & Jam Pelajaran</h6></div>
+ <div class="table-responsive">
+ <table class="table table-sm mb-0">
+ <thead class="thead-light"><tr><th class="pl-3">#</th><th>Materi</th><th>Narasumber</th><th class="text-center">JP</th></tr></thead>
+ <tbody>
+ {% for m in k.materi %}<tr><td class="pl-3">{{ loop.index }}</td><td>{{ m.judul }}</td><td>{{ m.narasumber or '-' }}</td><td class="text-center">{{ m.jp }}</td></tr>{% endfor %}
+ <tr class="font-weight-bold"><td></td><td colspan="2">Jumlah</td><td class="text-center">{{ k.total_jp }}</td></tr>
+ </tbody>
+ </table>
+ </div>
+ </div>
+ {% endif %}
+ </div>
+
+ <div class="col-lg-4">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">Keikutsertaan Anda</h6></div>
+ <div class="card-body">
+ {% if p and p.bisa_unduh %}
+ <div class="text-center">
+ <i class="fas fa-award fa-3x text-warning mb-2"></i>
+ <div class="small text-gray-600 mb-1">Nomor sertifikat</div>
+ <div class="font-weight-bold mb-3">{{ p.nomor_sertifikat }}</div>
+ <a href="{{ url_for('main.unduh', pid=p.id) }}" class="btn btn-primary btn-block"><i class="fas fa-download mr-1"></i> Unduh Sertifikat (PDF)</a>
+ <a href="{{ url_for('main.unduh', pid=p.id, lihat=1) }}" target="_blank" class="btn btn-light btn-block btn-sm">Lihat di browser</a>
+ </div>
+ {% elif p and p.hadir %}
+ <div class="alert alert-success mb-0 small"><i class="fas fa-check-circle"></i> Hadir pukul {{ p.waktu_hadir|jam }}. Sertifikat terbit otomatis setelah kegiatan selesai.</div>
+ {% elif k.status == 'selesai' %}
+ <div class="text-gray-600 small">Kegiatan telah selesai{% if p %} dan Anda tidak tercatat hadir{% endif %}.</div>
+ {% else %}
+ {% if not p %}
+ <form method="post" action="{{ url_for('main.daftar', kid=k.id) }}" class="mb-3">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="btn btn-outline-primary btn-block"><i class="fas fa-user-plus mr-1"></i> Daftar Kegiatan</button>
+ </form>
+ {% else %}
+ <div class="small text-primary mb-3"><i class="fas fa-user-check"></i> Anda sudah terdaftar.</div>
+ {% endif %}
+ {% if k.presensi_dibuka %}
+ <form method="post" action="{{ url_for('main.presensi', kid=k.id) }}">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <label class="small font-weight-bold">Kode presensi dari panitia</label>
+ <input name="kode" maxlength="10" required autocomplete="off" class="form-control form-control-lg text-center text-uppercase font-weight-bold mb-2" style="letter-spacing:.3em" placeholder="••••••">
+ <button class="btn btn-success btn-block"><i class="fas fa-fingerprint mr-1"></i> Kirim Presensi</button>
+ </form>
+ {% else %}
+ <div class="small text-gray-600"><i class="far fa-clock"></i> Presensi dibuka 30 menit sebelum kegiatan dimulai.</div>
+ {% endif %}
+ {% endif %}
+ </div>
+ </div>
+ {% if current_user.is_admin or current_user.is_panitia %}:
+ <a href="{{ url_for('admin.kegiatan_detail', kid=k.id) }}" class="btn btn-light btn-block border"><i class="fas fa-cog mr-1"></i> Kelola kegiatan</a>
+ {% endif %}
+ </div>
+</div>
+{% endblock %}

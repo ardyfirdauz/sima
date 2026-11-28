@@ -1,0 +1,118 @@
+{% extends "publik_base.html" %}
+{% from "_vektor.html" import kosong %}
+{% from "_kalender.html" import kalender %}
+
+{% macro baris_agenda(k, besok=False) -%}
+{%- set i = k.info_kategori -%}
+<article class="agenda-item">
+ <div class="agenda-jam">
+ <div class="jam-mulai">{{ k.mulai|jam }}</div>
+ <div class="jam-selesai">s.d. {{ k.selesai|jam }}</div>
+ </div>
+ <div class="agenda-isi">
+ <div class="mb-1">
+ <span class="chip-kategori chip-{{ i.warna }}"><i class="fas {{ i.ikon }}"></i> {{ i.label }}</span>
+ {% if k.status == 'berlangsung' %}<span class="chip-live"><span class="dot-live"></span> Berlangsung</span>{% endif %}
+ </div>
+ <h3 class="agenda-judul">{{ k.judul }}</h3>
+ <div class="agenda-meta">
+ {% if k.mode == 'online' %}<i class="fas fa-video"></i> Daring{% elif k.mode == 'hybrid' %}<i class="fas fa-random"></i> Hybrid{% else %}<i class="fas fa-map-marker-alt"></i> Luring{% endif %}
+ {% if k.tempat %}<span class="titik">·</span>{{ k.tempat }}{% endif %}
+ {% if k.mulai.date() != k.selesai.date() %}<span class="titik">·</span>s.d. {{ k.selesai|tgl }}{% endif %}
+ </div>
+ </div>
+ <div class="agenda-aksi">
+ {% if k.presensi_dibuka %}
+ <a href="{{ url_for('main.absensi', kid=k.slug) }}" class="btn btn-success btn-absen"><i class="fas fa-fingerprint mr-1"></i> Isi Absensi</a>
+ {% else %}
+ <span class="info-absen"><i class="far fa-clock"></i> Absensi dibuka<br><b>{{ (k.mulai - waktu_buka)|jam }}{% if besok %} besok{% endif %}</b></span>
+ {% endif %}
+ </div>
+</article>
+{%- endmacro %}
+
+{% block hero %}
+<section class="hero-vektor hero-umum">
+ <div class="publik-lebar">
+ <div class="banner-himbauan" role="region" aria-label="Informasi layanan">
+ <div class="himbauan-ikon"><i class="fas fa-calendar-check"></i></div>
+ <div class="himbauan-isi">
+ <div class="himbauan-judul">Layanan Agenda dan Sertifikat Digital</div>
+ <div class="himbauan-teks"><span id="himbauanTeks" aria-live="polite">{{ himbauan }}</span></div>
+ </div>
+ <span class="himbauan-tema"><i class="fas fa-certificate mr-1"></i> Layanan Sertifikat Digital</span>
+ </div>
+ <div class="row align-items-center">
+ <div class="col-xl-5 col-lg-6 py-4 py-lg-5">
+ <div class="chip-instansi mb-3">
+ <img src="{{ logo_url() }}" alt="">
+ <span>{{ pengaturan('nama_instansi') }}</span>
+ </div>
+ <h1 class="judul-hero">{{ pengaturan('nama_aplikasi') }}<br><span>Hari Ini &amp; Besok</span></h1>
+ <p class="sub-hero">Hadir di kegiatan? Isi absensi cukup dengan data diri dan kode dari panitia — tanpa perlu masuk akun.</p>
+ <ol class="langkah-3" aria-label="Tiga langkah mendapatkan sertifikat">
+ <li><span>1</span><div><b>Isi absensi</b><small>kode dari panitia</small></div></li>
+ <li><span>2</span><div><b>Aktifkan akun</b><small>sekali saja</small></div></li>
+ <li><span>3</span><div><b>Unduh sertifikat</b><small>setelah kegiatan selesai</small></div></li>
+ </ol>
+ <div class="d-flex flex-wrap">
+ {% if absensi_aktif %}
+ <a href="{{ url_for('main.absensi', kid=absensi_aktif.slug) }}" class="btn btn-success btn-lg mr-2 mb-2 shadow-sm"><i class="fas fa-fingerprint mr-1"></i> Isi Absensi Sekarang</a>
+ <a href="#agenda" class="btn btn-light btn-lg mb-2 border"><i class="far fa-calendar-check mr-1"></i> Lihat Agenda</a>
+ {% else %}
+ <a href="#agenda" class="btn btn-primary btn-lg mr-2 mb-2 shadow-sm"><i class="far fa-calendar-check mr-1"></i> Lihat Agenda</a>
+ <a href="{{ url_for('main.sertifikat_saya') }}" class="btn btn-light btn-lg mb-2 border"><i class="fas fa-award mr-1 text-warning"></i> Sertifikat Saya</a>
+ {% endif %}
+ {% if current_user.is_authenticated %}
+ <a href="{{ url_for('main.dashboard') }}" class="btn btn-light btn-lg mb-2 border"><i class="fas fa-user mr-1"></i> Dashboard</a>
+ {% endif %}
+ </div>
+ </div>
+ <div class="col-xl-7 col-lg-6 pb-4 pb-lg-0">
+ {{ kalender('kalender-hero') }}
+ </div>
+ </div>
+ </div>
+</section>
+{% endblock %}
+
+{% block content %}
+<section id="agenda" class="pt-2">
+{% if not aktif %}
+ <div class="kartu-panel">
+ {{ kosong('Agenda tidak ditampilkan untuk umum', 'Silakan masuk untuk melihat agenda dan riwayat Anda.') }}
+ <div class="text-center pb-3"><a href="{{ url_for('auth.login') }}" class="btn btn-primary"><i class="fas fa-sign-in-alt mr-1"></i> Masuk</a></div>
+ </div>
+{% else %}
+ <div class="row">
+ {% for judul, tanggal, daftar, is_besok in [('Hari Ini', hari_ini, hari, False), ('Besok', besok, esok, True)] %}
+ <div class="col-lg-6 mb-4">
+ <div class="kartu-panel h-100">
+ <header class="panel-kepala {{ 'panel-hari-ini' if not is_besok }}">
+ <div class="panel-tanggal">
+ <span class="tgl-angka">{{ tanggal.day }}</span>
+ <span class="tgl-bulan">{{ ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'][tanggal.month - 1] }}</span>
+ </div>
+ <div>
+ <h2 class="panel-judul">{{ judul }}</h2>
+ <div class="panel-sub">{{ tanggal|hari_tgl }}</div>
+ </div>
+ <span class="panel-jumlah">{{ daftar|length }} agenda</span>
+ </header>
+ <div class="panel-isi">
+ {% for k in daftar %}{{ baris_agenda(k, is_besok) }}{% else %}
+ {{ kosong('Tidak ada agenda ' ~ judul|lower, 'Agenda yang dijadwalkan akan muncul di sini.') }}
+ {% endfor %}
+ </div>
+ </div>
+ </div>
+ {% endfor %}
+ </div>
+{% endif %}
+ <p class="text-center small text-gray-600 mt-2 mb-0"><i class="fas fa-history"></i> Riwayat agenda & sertifikat tersedia di <a href="{{ url_for('main.dashboard') }}">dashboard peserta</a> setelah masuk.</p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/kalender.js') }}"></script>
+{% endblock %}

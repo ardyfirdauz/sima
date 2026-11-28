@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+{% from "_macros.html" import badge_kategori, badge_status %}
+{% block title %}Kelola Kegiatan{% endblock %}
+{% block content %}
+
+<div class="d-sm-flex align-items-center justify-content-between mb-4">
+ <div>
+ <h1 class="h3 mb-1 text-gray-800">Kelola Kegiatan</h1>
+ <div class="small text-gray-600">Atur agenda, peserta, materi &amp; JP, serta penerbitan sertifikat.</div>
+ </div>
+ <a href="{{ url_for('admin.kegiatan_form') }}" class="btn btn-primary btn-sm mt-2 mt-sm-0 shadow-sm"><i class="fas fa-plus mr-1"></i> Kegiatan Baru</a>
+</div>
+
+<div class="row">
+ {% set kartu = [
+ ('primary', 'Semua Kegiatan', stat.semua, 'fa-calendar-alt'),
+ ('success', 'Berlangsung', stat.berlangsung, 'fa-broadcast-tower'),
+ ('info', 'Mendatang', stat.mendatang, 'fa-clock'),
+ ('secondary', 'Selesai', stat.selesai, 'fa-flag-checkered'),
+ ] %}
+ {% for warna, label, nilai, ikon in kartu %}
+ <div class="col-xl-3 col-md-6 mb-4">
+ <div class="card border-left-{{ warna }} shadow h-100 py-2">
+ <div class="card-body"><div class="row no-gutters align-items-center">
+ <div class="col mr-2">
+ <div class="text-xs font-weight-bold text-{{ warna }} mb-1">{{ label }}</div>
+ <div class="h5 mb-0 font-weight-bold text-gray-800">{{ nilai }}</div>
+ </div>
+ <div class="col-auto"><i class="fas {{ ikon }} fa-2x text-gray-300"></i></div>
+ </div></div>
+ </div>
+ </div>
+ {% endfor %}
+</div>
+
+<div class="card shadow mb-4">
+ <div class="card-header py-3">
+ <div class="d-flex flex-wrap justify-content-between align-items-center">
+ <ul class="nav nav-pills small mr-auto">
+ {% for key, label in [('semua','Semua'), ('berlangsung','Berlangsung'), ('mendatang','Mendatang'), ('selesai','Selesai')] %}
+ <li class="nav-item">
+ <a class="nav-link py-1 {{ 'active' if tab == key }}" href="{{ url_for('admin.kegiatan_list', tab=key, kategori=kat or None, q=q or None) }}">
+ {{ label }} <span class="small">{{ stat[key] }}</span>
+ </a>
+ </li>
+ {% endfor %}
+ </ul>
+ <form method="get" class="form-inline mt-2 mt-md-0">
+ <input type="hidden" name="tab" value="{{ tab }}">
+ <div class="input-group input-group-sm mr-2 mb-2" style="width:230px">
+ <input type="search" name="q" value="{{ q }}" class="form-control" placeholder="Cari judul / tempat">
+ <div class="input-group-append"><button class="btn btn-outline-secondary" title="Cari"><i class="fas fa-search"></i></button></div>
+ </div>
+ <select name="kategori" class="custom-select custom-select-sm mr-2 mb-2" onchange="this.form.submit()" title="Filter kategori">
+ <option value="">Semua kategori</option>
+ {% for key, i in KATEGORI.items() %}<option value="{{ key }}" {{ 'selected' if kat == key }}>{{ i.label }}</option>{% endfor %}
+ </select>
+ {% if q or kat or tab != 'semua' %}
+ <a href="{{ url_for('admin.kegiatan_list') }}" class="btn btn-sm btn-light mb-2"><i class="fas fa-undo mr-1"></i> Reset</a>
+ {% endif %}
+ </form>
+ </div>
+ </div>
+
+ <div class="card-body py-2 border-bottom bg-light small text-gray-600">
+ Menampilkan <b>{{ pag.items|length }}</b> dari <b>{{ pag.total }}</b> kegiatan · halaman <b>{{ pag.page }}</b> dari <b>{{ pag.pages }}</b>
+ </div>
+
+ <div class="table-responsive">
+ <table class="table table-sm table-hover mb-0">
+ <thead class="thead-light">
+ <tr><th class="pl-3">Kegiatan</th><th>Tanggal</th><th class="text-center">JP</th><th class="text-center">Peserta</th><th class="text-center">Hadir</th><th>Status</th><th class="text-right pr-3">Aksi</th></tr>
+ </thead>
+ <tbody>
+ {% for k in pag.items %}
+ <tr>
+ <td class="pl-3">
+ <a href="{{ url_for('admin.kegiatan_detail', kid=k.id) }}" class="font-weight-bold text-gray-800">{{ k.judul }}</a>
+ <div class="mt-1">{{ badge_kategori(k) }}
+ {% if k.tampil_publik %}<span class="badge badge-light border text-primary" title="Tampil di halaman publik (hari ini &amp; besok)"><i class="fas fa-globe-asia"></i> publik</span>{% endif %}
+ </div>
+ {% if k.tempat %}<div class="small text-gray-500 mt-1">{{ k.tempat }}</div>{% endif %}
+ </td>
+ <td class="small text-nowrap">{{ k.mulai|tgl }}</td>
+ <td class="text-center">{{ k.total_jp if k.ber_jp else '—' }}</td>
+ <td class="text-center">{{ k.pendaftaran|length }}</td>
+ <td class="text-center text-success font-weight-bold">{{ k.jumlah_hadir }}</td>
+ <td>{{ badge_status(k) }}</td>
+ <td class="text-right pr-3 text-nowrap">
+ <a href="{{ url_for('admin.kegiatan_detail', kid=k.id) }}" class="btn btn-sm btn-outline-primary"><i class="fas fa-eye"></i> Detail</a>
+ <a href="{{ url_for('admin.kegiatan_form', kid=k.id) }}" class="btn btn-sm btn-light border"><i class="fas fa-edit"></i> Ubah</a>
+ <form method="post" action="{{ url_for('admin.kegiatan_hapus', kid=k.id) }}" class="d-inline" data-konfirmasi="Hapus kegiatan &quot;{{ k.judul }}&quot;? Peserta dan sertifikatnya ikut terhapus.">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="btn btn-sm btn-light border text-danger" title="Hapus kegiatan"><i class="fas fa-trash"></i></button>
+ </form>
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="7" class="text-center text-gray-500 py-5">
+ <div class="font-weight-bold">Belum ada kegiatan yang cocok.</div>
+ <div class="small mt-1">Coba ubah kata kunci, kategori, atau status.</div>
+ {% if q or kat or tab != 'semua' %}<a href="{{ url_for('admin.kegiatan_list') }}" class="btn btn-sm btn-outline-primary mt-3">Reset filter</a>{% endif %}
+ </td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+
+ {% if pag.pages > 1 %}
+ <div class="card-body d-flex flex-wrap justify-content-between align-items-center">
+ <div class="small text-gray-600 mb-2 mb-sm-0">Kegiatan {{ (pag.page - 1) * 20 + 1 }}–{{ (pag.page - 1) * 20 + pag.items|length }} dari {{ pag.total }}</div>
+ <nav aria-label="Navigasi halaman"><ul class="pagination pagination-sm mb-0">
+ <li class="page-item {{ 'disabled' if not pag.has_prev }}">
+ <a class="page-link" href="{{ url_for('admin.kegiatan_list', tab=tab, kategori=kat or None, q=q or None, halaman=pag.prev_num or 1) }}">Sebelumnya</a>
+ </li>
+ {% for n in range(hal_awal, hal_akhir + 1) %}
+ <li class="page-item {{ 'active' if n == pag.page }}">
+ <a class="page-link" href="{{ url_for('admin.kegiatan_list', tab=tab, kategori=kat or None, q=q or None, halaman=n) }}">{{ n }}</a>
+ </li>
+ {% endfor %}
+ <li class="page-item {{ 'disabled' if not pag.has_next }}">
+ <a class="page-link" href="{{ url_for('admin.kegiatan_list', tab=tab, kategori=kat or None, q=q or None, halaman=pag.next_num or pag.page) }}">Berikutnya</a>
+ </li>
+ </ul></nav>
+ </div>
+ {% endif %}
+</div>
+{% endblock %}

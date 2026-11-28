@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Petunjuk Notulen Rapat{% endblock %}
+{% block content %}
+<a href="{{ url_for('notulen.daftar') }}" class="small">&larr; Notulen Rapat</a>
+<h1 class="h3 mb-1 mt-2 text-gray-800">Petunjuk Penggunaan Notulen Rapat</h1>
+<p class="text-gray-600 mb-4">Dari rekaman rapat menjadi notulen format baku dalam bahasa Indonesia resmi.</p>
+
+<div class="row">
+ <div class="col-lg-7">
+ <div class="card mb-4">
+ <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-list-ol mr-1"></i> Langkah-langkah</h6></div>
+ <div class="card-body">
+ <ol class="langkah-petunjuk">
+ <li><b>Buka notulen baru.</b> Menu <b>Notulen Rapat → Notulen Baru</b>, atau dari halaman kegiatan klik <b>Notulen</b>
+ agar judul, tanggal/waktu, tempat, agenda, dan peserta yang hadir terisi otomatis ke format.</li>
+ <li><b>Rekam rapat.</b> Klik <i class="fas fa-microphone"></i> lalu izinkan mikrofon. Ucapan diketik otomatis ke kolom
+ <b>Transkrip</b>. Klik <i class="fas fa-stop"></i> untuk berhenti; rekaman disimpan sebagai arsip.</li>
+ <li><b>Masukkan ke Notulen.</b> Klik <b>Masukkan ke Notulen</b>: transkrip dirapikan menjadi bahasa tulis resmi lalu
+ dibagi ke kolom <b>Pembukaan</b>, <b>Pembahasan</b> (dikelompokkan per agenda), dan <b>Kesimpulan/Penutup</b>.</li>
+ <li><b>Sunting langsung di format.</b> Klik isian mana pun pada tabel format untuk mengubahnya. Perubahan
+ <b>tersimpan otomatis</b> (status di kanan atas) — atau tekan <kbd>Ctrl</kbd>+<kbd>S</kbd>.</li>
+ <li><b>Rapikan bahasa.</b> Ikon <i class="fas fa-spell-check"></i> di pojok isian merapikan kolom itu;
+ <b>Rapikan Semua Bahasa</b> merapikan seluruh kolom isi.</li>
+ <li><b>Cetak atau unduh.</b> <b>Cetak</b> menghasilkan format yang sama dengan berkas FORMAT NOTULEN RAPAT;
+ <b>Unduh DOCX</b> mengisi berkas format asli sehingga siap disunting di Word atau diunggah ke Srikandi.</li>
+ </ol>
+ </div>
+ </div>
+
+ <div class="card mb-4">
+ <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-spell-check mr-1"></i> Apa saja yang dirapikan otomatis</h6></div>
+ <div class="card-body small text-gray-700">
+ <table class="table table-sm mb-0">
+ <thead><tr><th>Ucapan</th><th>Menjadi</th></tr></thead>
+ <tbody>
+ <tr><td>eh, apa namanya, gitu ya, sih, dong</td><td><i>(dihapus — kata pengisi lisan)</i></td></tr>
+ <tr><td>nggak bisa, udah, gimana, kayak, tapi</td><td>tidak dapat, sudah, bagaimana, seperti, tetapi</td></tr>
+ <tr><td>praktek, resiko, dirubah, analisa, silahkan</td><td>praktik, risiko, diubah, analisis, silakan</td></tr>
+ <tr><td>tanggal lima belas desember jam sembilan tiga puluh</td><td>tanggal 15 Desember pukul 09.30</td></tr>
+ <tr><td>lima puluh juta rupiah, dua puluh persen</td><td>Rp50.000.000,00, 20%</td></tr>
+ <tr><td>ibu ibu, yang yang, penting banget</td><td>ibu-ibu, yang, sangat penting</td></tr>
+ <tr><td>bpkp, opd, atk, bimtek</td><td>BPKP, OPD, ATK, Bimtek</td></tr>
+ <tr><td>soal anggaran kita punya…, tolong siapkan…</td><td>Terkait anggaran, tersedia…, diminta menyiapkan…</td></tr>
+ <tr><td>salam pembuka/penutup</td><td>diganti kalimat baku "Rapat dibuka pada pukul … WIB oleh …"</td></tr>
+ </tbody>
+ </table>
+ <p class="mt-2 mb-0">Kalimat berisi <i>disepakati, diputuskan, ditetapkan</i> masuk ke <b>Kesimpulan</b>;
+ kalimat berisi <i>akan, segera, paling lambat, diminta</i> dicatat sebagai <b>Tindak lanjut</b>.</p>
+ </div>
+ </div>
+ </div>
+
+ <div class="col-lg-5">
+ <div class="card mb-4">
+ <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-lightbulb mr-1"></i> Tips agar hasil akurat</h6></div>
+ <div class="card-body small text-gray-700">
+ <ul class="pl-3 mb-0">
+ <li>Gunakan <b>Google Chrome</b> atau <b>Microsoft Edge</b>; pengetikan otomatis dari suara memerlukan internet.</li>
+ <li>Letakkan mikrofon di tengah meja dan kurangi kebisingan.</li>
+ <li>Minta pimpinan rapat menegaskan hasil dengan kata <i>"disepakati…"</i> dan <i>"tindak lanjutnya…"</i>.</li>
+ <li>Isi kolom <b>Agenda</b> (satu per baris) <i>sebelum</i> klik "Masukkan ke Notulen" agar pembahasan dikelompokkan per agenda.</li>
+ <li>Untuk rapat panjang, hentikan rekaman per sesi; transkrip tersimpan otomatis.</li>
+ <li>Perbaikan bahasa berbasis aturan: tetap baca ulang hasilnya sebelum ditandatangani.</li>
+ </ul>
+ </div>
+ </div>
+ <div class="card mb-4">
+ <div class="card-header"><h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-shield-alt mr-1"></i> Keamanan data</h6></div>
+ <div class="card-body small text-gray-700">
+ <p>Perbaikan bahasa baku dan penyusunan notulen dikerjakan <b>di server instansi sendiri</b> — tidak memakai AI eksternal.</p>
+ <p class="mb-0">Pengetikan otomatis dari suara memakai layanan bawaan peramban (Chrome/Edge). Untuk rapat <b>rahasia</b>,
+ jangan merekam; ketik transkrip langsung lalu klik "Masukkan ke Notulen".</p>
+ </div>
+ </div>
+ </div>
+</div>
+<a href="{{ url_for('notulen.baru') }}" class="btn btn-primary btn-lg mb-4"><i class="fas fa-microphone mr-1"></i> Mulai Notulen Baru</a>
+{% endblock %}

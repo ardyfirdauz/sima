@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}{{ b.nama }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.massal_list') }}" class="small">&larr; Sertifikat Massal</a>
+<div class="d-sm-flex align-items-start justify-content-between mt-2 mb-4">
+ <div>
+ <h1 class="h4 font-weight-bold text-gray-800 mb-1">{{ b.nama }}</h1>
+ <div class="small text-gray-600">{{ b.tanggal|tgl }} · {{ b.tempat or '-' }} · {{ b.template.nama if b.template else 'Layout bawaan Instansi' }}
+ {% if b.keterangan %}<br>{{ b.keterangan }}{% endif %}</div>
+ </div>
+ <div class="mt-2 mt-sm-0 text-nowrap">
+ <a href="{{ url_for('admin.massal_zip', bid=b.id) }}" class="btn btn-sm btn-success"><i class="fas fa-file-archive mr-1"></i> Unduh Semua (ZIP)</a>
+ <form method="post" action="{{ url_for('admin.massal_hapus', bid=b.id) }}" class="d-inline" data-konfirmasi="Hapus batch beserta seluruh sertifikatnya?">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="btn btn-sm btn-light border text-danger"><i class="fas fa-trash"></i> Hapus batch</button>
+ </form>
+ </div>
+</div>
+
+<div class="row">
+ <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-primary shadow h-100 py-2"><div class="card-body">
+ <div class="text-xs font-weight-bold text-primary mb-1">Total sertifikat</div><div class="h5 mb-0 font-weight-bold">{{ total }}</div></div></div></div>
+ <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-success shadow h-100 py-2"><div class="card-body">
+ <div class="text-xs font-weight-bold text-success mb-1">Bernomor otomatis</div><div class="h5 mb-0 font-weight-bold">{{ total }}</div></div></div></div>
+ <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-warning shadow h-100 py-2"><div class="card-body">
+ <div class="text-xs font-weight-bold text-warning mb-1">Kategori</div><div class="h5 mb-0 font-weight-bold">{{ KATEGORI.get(b.kategori, {}).get('label', b.kategori) }}</div></div></div></div>
+ <div class="col-xl-3 col-md-6 mb-4"><div class="card border-left-info shadow h-100 py-2"><div class="card-body">
+ <div class="text-xs font-weight-bold text-info mb-1">Halaman tabel</div><div class="h5 mb-0 font-weight-bold">{{ pag.pages }}</div></div></div></div>
+</div>
+
+<div class="card shadow mb-4">
+ <div class="card-header py-3 d-flex flex-wrap justify-content-between align-items-center">
+ <h6 class="m-0 font-weight-bold text-primary"><i class="fas fa-list mr-1"></i> Daftar Sertifikat ({{ total }})</h6>
+ <form method="get" class="form-inline mb-0">
+ <input name="q" value="{{ q }}" class="form-control form-control-sm mr-1" placeholder="Cari nama / NIP / nomor" style="width:240px">
+ <button class="btn btn-sm btn-primary"><i class="fas fa-search"></i></button>
+ {% if q %}<a href="{{ url_for('admin.massal_detail', bid=b.id) }}" class="btn btn-sm btn-light ml-1">Reset</a>{% endif %}
+ </form>
+ </div>
+ <div class="table-responsive">
+ <table class="table table-sm table-hover mb-0">
+ <thead class="thead-light">
+ <tr><th class="pl-3">#</th><th>Nama</th><th>NIP</th><th>Instansi / Jabatan</th><th>Judul</th><th>Nomor Sertifikat</th><th class="text-right pr-3">Aksi</th></tr>
+ </thead>
+ <tbody>
+ {% for item in pag.items %}
+ <tr>
+ <td class="pl-3 text-gray-500">{{ (pag.page - 1) * 100 + loop.index }}</td>
+ <td class="font-weight-bold text-gray-800">{{ item.nama }}</td>
+ <td class="small">{{ item.nip or '—' }}</td>
+ <td class="small">{{ item.instansi or '—' }}{% if item.jabatan %}<div class="text-gray-500">{{ item.jabatan }}</div>{% endif %}</td>
+ <td class="small">{{ item.judul or b.nama }}</td>
+ <td class="small"><a href="{{ url_for('main.verifikasi', kode=item.kode_verifikasi) }}" target="_blank" title="Cek keaslian">{{ item.nomor_sertifikat }}</a></td>
+ <td class="text-right pr-3 text-nowrap">
+ <a href="{{ url_for('admin.massal_unduh', iid=item.id) }}" class="btn btn-sm btn-outline-danger"><i class="fas fa-file-pdf"></i> PDF</a>
+ <form method="post" action="{{ url_for('admin.massal_item_hapus', iid=item.id) }}" class="d-inline" data-konfirmasi="Hapus sertifikat ini?">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <button class="btn btn-sm btn-light border text-danger"><i class="fas fa-trash"></i></button>
+ </form>
+ </td>
+ </tr>
+ {% else %}
+ <tr><td colspan="7" class="text-center text-gray-500 py-4">Tidak ada sertifikat yang cocok.</td></tr>
+ {% endfor %}
+ </tbody>
+ </table>
+ </div>
+ {% if pag.pages > 1 %}
+ <div class="card-body d-flex flex-wrap justify-content-between align-items-center">
+ <div class="small text-gray-600">Halaman {{ pag.page }} dari {{ pag.pages }} · {{ pag.total }} sertifikat</div>
+ <nav><ul class="pagination pagination-sm mb-0">
+ <li class="page-item {{ 'disabled' if not pag.has_prev }}">
+ <a class="page-link" href="{{ url_for('admin.massal_detail', bid=b.id, halaman=pag.prev_num or 1, q=q) }}">Sebelumnya</a>
+ </li>
+ <li class="page-item {{ 'disabled' if not pag.has_next }}">
+ <a class="page-link" href="{{ url_for('admin.massal_detail', bid=b.id, halaman=pag.next_num or pag.page, q=q) }}">Berikutnya</a>
+ </li>
+ </ul></nav>
+ </div>
+ {% endif %}
+</div>
+{% endblock %}

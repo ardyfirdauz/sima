@@ -1,0 +1,28 @@
+{# Mode terang/gelap dipilih tiap pengguna lewat tombol di toolbar (disimpan di perangkat).
+ Dijalankan di <head> agar tidak berkedip saat halaman dimuat. #}
+<script>
+(function () {
+ var root = document.documentElement;
+ function pasang(mode) {
+ root.setAttribute('data-tema', mode === 'gelap' ? 'gelap' : 'terang');
+ var tombol = document.querySelectorAll('[data-ganti-tema]');
+ for (var i = 0; i < tombol.length; i++) {
+ var gelap = root.getAttribute('data-tema') === 'gelap';
+ tombol[i].setAttribute('aria-pressed', gelap ? 'true' : 'false');
+ tombol[i].title = gelap ? 'Ganti ke mode terang' : 'Ganti ke mode gelap';
+ }
+ }
+ try { var tersimpan = localStorage.getItem('sima.mode'); if (tersimpan) pasang(tersimpan); } catch (e) {}
+ document.addEventListener('click', function (e) {
+ var t = e.target.closest ? e.target.closest('[data-ganti-tema]') : null;
+ if (!t) return;
+ e.preventDefault();
+ var baru = root.getAttribute('data-tema') === 'gelap' ? 'terang' : 'gelap';
+ pasang(baru);
+ try { localStorage.setItem('sima.mode', baru); } catch (err) {}
+ document.dispatchEvent(new CustomEvent('sima:tema', { detail: baru }));
+ });
+ window.addEventListener('storage', function (e) { if (e.key === 'sima.mode' && e.newValue) pasang(e.newValue); });
+ document.addEventListener('DOMContentLoaded', function () { pasang(root.getAttribute('data-tema')); });
+})();
+</script>

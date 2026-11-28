@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Buat Sertifikat Massal{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin.massal_list') }}" class="small">&larr; Sertifikat Massal</a>
+<div class="d-sm-flex align-items-center justify-content-between mt-2 mb-4">
+ <div>
+ <h1 class="h4 font-weight-bold text-gray-800">Buat Batch Sertifikat Massal</h1>
+ <div class="small text-gray-600">Pilih desain sertifikat, isi nilai bawaan, lalu unggah Excel berisi peserta.</div>
+ </div>
+ <a href="{{ url_for('admin.massal_templat') }}" class="btn btn-sm btn-success mt-2 mt-sm-0"><i class="fas fa-download mr-1"></i> Unduh Templat Excel</a>
+</div>
+
+<form method="post" enctype="multipart/form-data">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <div class="row">
+ <div class="col-lg-7">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">1. Data Batch &amp; Desain</h6></div>
+ <div class="card-body">
+ <div class="form-group">
+ <label class="font-weight-bold small">Nama batch / kegiatan <span class="text-danger">*</span></label>
+ <input name="nama" class="form-control" required maxlength="255" placeholder="cth. Diklat Kepemimpinan Pengawas Angkatan III">
+ <small class="text-muted">Dipakai sebagai judul bila kolom "Judul Kegiatan" di Excel dikosongkan.</small>
+ </div>
+ <div class="form-row">
+ <div class="form-group col-md-7">
+ <label class="font-weight-bold small">Desain sertifikat</label>
+ <select name="template_id" class="form-control">
+ <option value="">Layout bawaan Instansi</option>
+ {% for t in templates %}<option value="{{ t.id }}">{{ t.nama }} · {{ 'Potret' if t.orientasi == 'portrait' else 'Lanskap' }}</option>{% endfor %}
+ </select>
+ </div>
+ <div class="form-group col-md-5">
+ <label class="font-weight-bold small">Kategori bawaan</label>
+ <select name="kategori" class="form-control">
+ {% for kode, info in kategori.items() %}<option value="{{ kode }}" {{ 'selected' if kode == 'diklat' }}>{{ info.label }}</option>{% endfor %}
+ </select>
+ </div>
+ </div>
+ <div class="form-row">
+ <div class="form-group col-md-4">
+ <label class="font-weight-bold small">Tanggal pelaksanaan</label>
+ <input name="tanggal" type="date" value="{{ hari_ini }}" class="form-control">
+ </div>
+ <div class="form-group col-md-3">
+ <label class="font-weight-bold small">JP bawaan</label>
+ <input name="jp" inputmode="numeric" class="form-control" placeholder="cth. 30">
+ </div>
+ <div class="form-group col-md-5">
+ <label class="font-weight-bold small">Tempat</label>
+ <input name="tempat" class="form-control" maxlength="255" placeholder="Gedung / platform">
+ </div>
+ </div>
+ <div class="form-group">
+ <label class="font-weight-bold small">Penyelenggara</label>
+ <input name="penyelenggara" class="form-control" maxlength="200" placeholder="Kosongkan untuk memakai unit kerja dari Pengaturan">
+ </div>
+ <div class="form-row">
+ <div class="form-group col-md-5">
+ <label class="font-weight-bold small">Nama penandatangan</label>
+ <input name="ttd_nama" class="form-control" maxlength="150">
+ </div>
+ <div class="form-group col-md-5">
+ <label class="font-weight-bold small">Jabatan penandatangan</label>
+ <input name="ttd_jabatan" class="form-control" maxlength="200">
+ </div>
+ <div class="form-group col-md-2">
+ <label class="font-weight-bold small">NIP</label>
+ <input name="ttd_nip" inputmode="numeric" class="form-control" maxlength="21">
+ </div>
+ </div>
+ <div class="form-group mb-0">
+ <label class="font-weight-bold small">Keterangan (opsional)</label>
+ <textarea name="keterangan" rows="2" class="form-control"></textarea>
+ </div>
+ </div>
+ </div>
+ </div>
+ <div class="col-lg-5">
+ <div class="card shadow mb-4">
+ <div class="card-header py-3"><h6 class="m-0 font-weight-bold text-primary">2. Unggah Excel</h6></div>
+ <div class="card-body">
+ <div class="form-group">
+ <label class="font-weight-bold small">Berkas Excel (.xlsx) <span class="text-danger">*</span></label>
+ <input type="file" name="berkas" accept=".xlsx" required class="form-control-file">
+ <small class="text-muted">Maksimal 10 MB dan 5.000 baris per unggahan.</small>
+ </div>
+ <div class="alert alert-light border small mb-3">
+ <div class="font-weight-bold text-gray-800 mb-1">Kolom yang dikenali:</div>
+ <b>Nama</b> (wajib), NIP, Jabatan, Instansi, Email, Judul Kegiatan, Kategori, Tanggal, Tempat, JP, Materi.<br>
+ Kolom kosong memakai nilai bawaan di atas. Materi dipisah titik koma (<code>;</code>) dan muncul di halaman 2 untuk kategori ber-JP.
+ </div>
+ <button class="btn btn-success btn-block btn-lg"><i class="fas fa-cogs mr-1"></i> Proses &amp; Terbitkan</button>
+ <p class="small text-muted mt-3 mb-0"><i class="fas fa-info-circle"></i> Nomor sertifikat langsung terbit saat proses. PDF dibuat otomatis saat diunduh. Kode QR berfungsi untuk verifikasi publik.</p>
+ </div>
+ </div>
+ </div>
+ </div>
+</form>
+{% endblock %}

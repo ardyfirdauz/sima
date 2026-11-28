@@ -1,0 +1,30 @@
+{% extends "auth/_layout.html" %}
+{% from "auth/_tombol_google.html" import tombol_google with context %}
+{% set ilustrasi = 'undraw_rocket.svg' %}
+{% block title %}Daftar Akun{% endblock %}
+{% block content %}
+<div class="text-center mb-4">
+ <h1 class="h4 text-gray-900">Buat Akun Peserta</h1>
+ <p class="small text-gray-600">Data ini dicetak pada sertifikat Anda — isi dengan benar.</p>
+</div>
+{% if pengaturan("google_daftar_baru") != "0" %}{{ tombol_google("Daftar dengan Google") }}{% endif %}
+<form method="post" class="user">
+ <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+ <div class="form-group"><input name="nama" value="{{ f.nama }}" class="form-control form-control-user" placeholder="Nama lengkap & gelar" required></div>
+ <div class="form-group row">
+ <div class="col-sm-6 mb-3 mb-sm-0"><input name="email" type="email" value="{{ f.email }}" class="form-control form-control-user" placeholder="Email" required></div>
+ <div class="col-sm-6"><input name="nip" value="{{ f.nip }}" inputmode="numeric" class="form-control form-control-user" placeholder="NIP (opsional, 18 digit)"></div>
+ </div>
+ <div class="form-group row">
+ <div class="col-sm-6 mb-3 mb-sm-0"><input name="jabatan" value="{{ f.jabatan }}" class="form-control form-control-user" placeholder="Jabatan"></div>
+ <div class="col-sm-6"><input name="instansi" value="{{ f.instansi }}" class="form-control form-control-user" placeholder="Instansi / Unit kerja"></div>
+ </div>
+ <div class="form-group row">
+ <div class="col-sm-6 mb-3 mb-sm-0"><input type="password" name="password" class="form-control form-control-user" placeholder="Kata sandi (min. 8)" required minlength="8"></div>
+ <div class="col-sm-6"><input type="password" name="password2" class="form-control form-control-user" placeholder="Ulangi kata sandi" required></div>
+ </div>
+ <button class="btn btn-primary btn-user btn-block"><i class="fas fa-user-plus mr-1"></i> Daftar</button>
+</form>
+<hr>
+<div class="text-center"><a class="small" href="{{ url_for('auth.login') }}">Sudah punya akun? Masuk</a></div>
+{% endblock %}

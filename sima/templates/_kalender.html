@@ -1,0 +1,38 @@
+{# Kalender kegiatan reusable untuk halaman publik & dashboard. #}
+{% macro kalender(kal_id='kalender', semua=false, kompak=false) -%}
+<div class="kalender-panel {{ 'kal-kompak' if kompak }}" id="{{ kal_id }}" data-semua="{{ '1' if semua else '0' }}">
+ <div class="kal-kepala">
+ <h2 class="kal-judul-utama">Kalender Kegiatan</h2>
+ <span class="kal-garis"></span>
+ </div>
+ <div class="kal-badan">
+ <div class="kal-kiri">
+ <div class="kal-nav">
+ <button type="button" class="kal-nav-btn kal-sebelumnya" aria-label="Bulan sebelumnya"><i class="fas fa-arrow-left"></i></button>
+ <span class="kal-bulan"></span>
+ <button type="button" class="kal-nav-btn kal-berikutnya" aria-label="Bulan berikutnya"><i class="fas fa-arrow-right"></i></button>
+ </div>
+ <div class="kal-grid"></div>
+ <div class="kal-legenda">
+ <span><i class="kal-titik kal-titik-hari-ini"></i> Tanggal hari ini</span>
+ <span><i class="kal-titik kal-titik-dipilih"></i> Tanggal yang dipilih</span>
+ </div>
+ </div>
+ <div class="kal-kanan">
+ <h3 class="kal-agenda-judul">Agenda: <span class="kal-agenda-bulan"></span></h3>
+ <div class="kal-cari-wrap" hidden><input type="search" class="form-control form-control-sm kal-cari" placeholder="Cari agenda…"></div>
+ <div class="kal-agenda-list"></div>
+ </div>
+ </div>
+</div>
+
+<div class="modal fade kal-modal" id="{{ kal_id }}-modal" tabindex="-1" role="dialog" aria-hidden="true">
+ <div class="modal-dialog modal-dialog-centered" role="document">
+ <div class="modal-content">
+ <div class="modal-header"><h5 class="modal-title kal-modal-judul"></h5><button type="button" class="close" data-dismiss="modal" aria-label="Tutup">&times;</button></div>
+ <div class="modal-body kal-modal-isi"></div>
+ <div class="modal-footer kal-modal-kaki"></div>
+ </div>
+ </div>
+</div>
+{%- endmacro %}
