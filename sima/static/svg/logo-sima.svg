@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="SIMA">
+  <title>SIMA — Sistem Agenda &amp; Sertifikat</title>
+  <defs>
+    <linearGradient id="sima-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b80ea"/>
+      <stop offset="1" stop-color="#224abe"/>
+    </linearGradient>
+  </defs>
+  <!-- Lingkaran dasar -->
+  <circle cx="32" cy="32" r="31" fill="url(#sima-bg)"/>
+  <g transform="translate(-2 -2)">
+  <!-- Lembar agenda -->
+  <rect x="15" y="17" width="32" height="30" rx="5" fill="#ffffff"/>
+  <path d="M20 17h22a5 5 0 0 1 5 5v3H15v-3a5 5 0 0 1 5-5z" fill="#d6e0fc"/>
+  <!-- Cincin kalender -->
+  <rect x="21" y="12.5" width="4" height="9" rx="2" fill="#ffffff" stroke="#224abe" stroke-width="1.6"/>
+  <rect x="37" y="12.5" width="4" height="9" rx="2" fill="#ffffff" stroke="#224abe" stroke-width="1.6"/>
+  <!-- Tanda hadir -->
+  <path d="M22 35.5l5.5 5.5L39 29.5" fill="none" stroke="#2d55c0" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Segel sertifikat -->
+  <path d="M42.5 50l-2.5 8 4-1.8 2.5 3.4 1.6-7.6zM51.5 50l2.5 8-4-1.8-2.5 3.4-1.6-7.6z" fill="#e0a800"/>
+  <circle cx="47" cy="46" r="8.5" fill="#f6c23e" stroke="#ffffff" stroke-width="2.2"/>
+  <circle cx="47" cy="46" r="4.6" fill="none" stroke="#ffffff" stroke-width="1.5"/>
+  </g>
+</svg>

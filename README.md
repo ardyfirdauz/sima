@@ -43,8 +43,8 @@ Kebutuhan: Python 3.10+ (diuji dengan 3.12).
 - **Tema:** mode terang/gelap dan warna aksen diatur sekali di **Pengaturan → Aplikasi**, lalu dipakai seluruh
   halaman. Nilai yang tidak dikenal otomatis kembali ke `terang` dan `biru`. Tab lain yang sedang dibuka ikut
   segar setelah tema disimpan.
-- **Dashboard berwarna:** sambutan bergelombang dengan foto/ruang rapat resmi instansi
-  (`static/img/rapat-resmi.png`), empat kartu statistik dengan aksen biru/ungu/hijau/teal, dan grafik
+- **Dashboard berwarna:** sambutan bergelombang,
+  empat kartu statistik dengan aksen biru/ungu/hijau/teal, dan grafik
   kategori berwarna. Warna kartu dan grafik diambil dari palet tema, jadi tetap selaras bila aksen diubah.
 - **Dashboard gaya CRM:** empat kartu statistik penuh warna, grafik "Tampilan Bulanan", umpan aktivitas,
   tiga kartu metrik dengan grafik mini, tabel kegiatan terbaru, dan timeline pembaruan — semuanya memakai
@@ -77,7 +77,7 @@ Klasifikasi Arsip masing-masing**. Nilai bawaan hanyalah contoh, bukan standar r
 - **Sampel data:** `seed` membuat data contoh (nama, instansi, penandatangan). Hapus atau ganti data tersebut sebelum dipakai secara resmi.
 - **Gambar & ilustrasi:** halaman absensi memakai flyer raster `static/img/flyer-rapat.png` pada kartu
   informasi kegiatan, tepat di bawah keterangan jam pelajaran; formulirnya memakai lebar penuh. Banner
-  dashboard dan halaman masuk memakai `static/img/rapat-resmi.png`. Halaman publik masih memakai
+  halaman masuk memakai ilustrasi vektor `static/img/login-sima.svg`. Halaman publik masih memakai
   ilustrasi vektor netral (`static/img/agenda-vektor.svg` dan komponen `_vektor.html`). Ganti berkas-berkas
   tersebut dengan asli instansi Anda bila tersedia.
 - **Font:** Figtree (SIL OFL) dan font Windows dipakai sesuai lisensinya masing-masing.

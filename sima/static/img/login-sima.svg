@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 340" role="img" aria-label="Ilustrasi agenda, presensi, dan sertifikat SIMA">
+  <title>Agenda, presensi, dan sertifikat</title>
+  <defs>
+    <linearGradient id="lg-latar" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f2f5ff"/>
+      <stop offset="1" stop-color="#dfe7fd"/>
+    </linearGradient>
+    <linearGradient id="lg-biru" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b80ea"/>
+      <stop offset="1" stop-color="#224abe"/>
+    </linearGradient>
+    <filter id="lg-bayang" x="-20%" y="-20%" width="140%" height="150%">
+      <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#224abe" flood-opacity=".18"/>
+    </filter>
+  </defs>
+
+  <!-- Latar -->
+  <rect width="480" height="340" fill="url(#lg-latar)"/>
+  <circle cx="400" cy="70" r="90" fill="#ffffff" opacity=".55"/>
+  <circle cx="60" cy="300" r="70" fill="#c9d6fb" opacity=".5"/>
+  <g fill="#4e73df" opacity=".25">
+    <circle cx="40" cy="40" r="3"/><circle cx="56" cy="40" r="3"/><circle cx="72" cy="40" r="3"/>
+    <circle cx="40" cy="56" r="3"/><circle cx="56" cy="56" r="3"/><circle cx="72" cy="56" r="3"/>
+  </g>
+  <path d="M0 292h480v48H0z" fill="#c9d6fb" opacity=".6"/>
+
+  <!-- Kalender agenda -->
+  <g filter="url(#lg-bayang)">
+    <rect x="58" y="70" width="210" height="190" rx="16" fill="#ffffff"/>
+    <path d="M74 70h178a16 16 0 0 1 16 16v26H58V86a16 16 0 0 1 16-16z" fill="url(#lg-biru)"/>
+  </g>
+  <rect x="96" y="56" width="10" height="28" rx="5" fill="#ffffff" stroke="#224abe" stroke-width="3"/>
+  <rect x="220" y="56" width="10" height="28" rx="5" fill="#ffffff" stroke="#224abe" stroke-width="3"/>
+  <rect x="80" y="88" width="84" height="9" rx="4.5" fill="#ffffff" opacity=".9"/>
+  <g fill="#e3e9fb">
+    <rect x="80" y="126" width="26" height="22" rx="5"/><rect x="114" y="126" width="26" height="22" rx="5"/>
+    <rect x="148" y="126" width="26" height="22" rx="5"/><rect x="182" y="126" width="26" height="22" rx="5"/>
+    <rect x="216" y="126" width="26" height="22" rx="5"/>
+    <rect x="80" y="156" width="26" height="22" rx="5"/><rect x="114" y="156" width="26" height="22" rx="5"/>
+    <rect x="182" y="156" width="26" height="22" rx="5"/>
+    <rect x="216" y="156" width="26" height="22" rx="5"/>
+    <rect x="80" y="186" width="26" height="22" rx="5"/><rect x="114" y="186" width="26" height="22" rx="5"/>
+    <rect x="148" y="186" width="26" height="22" rx="5"/><rect x="182" y="186" width="26" height="22" rx="5"/>
+    <rect x="216" y="186" width="26" height="22" rx="5"/>
+    <rect x="80" y="216" width="26" height="22" rx="5"/><rect x="114" y="216" width="26" height="22" rx="5"/>
+  </g>
+  <rect x="148" y="156" width="26" height="22" rx="5" fill="#4e73df"/>
+  <path d="M154.5 167l4.5 4.5 8.5-8.5" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="182" y="216" width="26" height="22" rx="5" fill="#f6c23e"/>
+
+  <!-- Sertifikat -->
+  <g filter="url(#lg-bayang)" transform="rotate(4 340 196)">
+    <rect x="232" y="128" width="200" height="138" rx="10" fill="#ffffff"/>
+    <rect x="242" y="138" width="180" height="118" rx="6" fill="none" stroke="#f6c23e" stroke-width="2.5"/>
+    <rect x="248" y="144" width="168" height="106" rx="4" fill="none" stroke="#c9d6fb" stroke-width="1.2"/>
+    <rect x="292" y="158" width="80" height="8" rx="4" fill="#224abe"/>
+    <rect x="270" y="176" width="124" height="12" rx="6" fill="#4e73df"/>
+    <rect x="276" y="196" width="112" height="5" rx="2.5" fill="#c3cbe0"/>
+    <rect x="288" y="206" width="88" height="5" rx="2.5" fill="#c3cbe0"/>
+    <path d="M262 236c6-8 10-8 14 0s9 6 14-2" fill="none" stroke="#5f6472" stroke-width="1.8" stroke-linecap="round"/>
+    <rect x="260" y="242" width="40" height="2.5" rx="1.25" fill="#c3cbe0"/>
+    <!-- Segel -->
+    <path d="M384 238l-6 22 9-4 6 8 3-20zM404 238l6 22-9-4-6 8-3-20z" fill="#e0a800"/>
+    <circle cx="394" cy="232" r="17" fill="#f6c23e" stroke="#ffffff" stroke-width="3"/>
+    <circle cx="394" cy="232" r="9.5" fill="none" stroke="#ffffff" stroke-width="2.2"/>
+  </g>
+
+  <!-- Ponsel presensi -->
+  <g filter="url(#lg-bayang)">
+    <rect x="186" y="170" width="78" height="140" rx="14" fill="#1e293b"/>
+    <rect x="192" y="182" width="66" height="116" rx="8" fill="#ffffff"/>
+  </g>
+  <rect x="214" y="175" width="22" height="3.5" rx="1.75" fill="#475569"/>
+  <circle cx="225" cy="222" r="20" fill="#1cc88a"/>
+  <path d="M215.5 222.5l6.5 6.5 13-13" fill="none" stroke="#ffffff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="204" y="252" width="42" height="6" rx="3" fill="#2e3a59"/>
+  <rect x="210" y="264" width="30" height="4.5" rx="2.25" fill="#c3cbe0"/>
+  <rect x="202" y="278" width="46" height="12" rx="6" fill="#4e73df"/>
+
+  <!-- Hiasan -->
+  <g fill="#f6c23e">
+    <path d="M300 54l3.5 8.5 8.5 3.5-8.5 3.5-3.5 8.5-3.5-8.5-8.5-3.5 8.5-3.5z"/>
+    <path d="M446 112l2.3 5.7 5.7 2.3-5.7 2.3-2.3 5.7-2.3-5.7-5.7-2.3 5.7-2.3z"/>
+  </g>
+  <circle cx="34" cy="150" r="5" fill="none" stroke="#4e73df" stroke-width="2.5" opacity=".5"/>
+  <circle cx="356" cy="300" r="6" fill="none" stroke="#4e73df" stroke-width="2.5" opacity=".45"/>
+</svg>
